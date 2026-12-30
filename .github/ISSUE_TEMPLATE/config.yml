@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: ZetBros Website
+    url: https://zetbros.com
+    about: Official Zeto homepage, docs, and downloads.
+  - name: ZetBros Cloud Dashboard
+    url: https://zeto.zetbros.com
+    about: Manage your linked ZetBros account, credits, and usage.
+  - name: Security Policy (Private Reporting)
+    url: https://github.com/ZETBROS/zeto/blob/main/SECURITY.md
+    about: Please report security vulnerabilities privately — never in a public issue.

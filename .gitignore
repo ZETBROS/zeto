@@ -1,0 +1,16 @@
+# Local release staging folders (uploaded directly to GitHub Releases)
+release-*/
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+*.sig
+*.asc
+SHA256SUMS
+latest.json
+
+# OS noise
+.DS_Store
+Thumbs.db

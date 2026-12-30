@@ -1,0 +1,75 @@
+name: Bug Report
+description: Report a bug, crash, or unexpected behavior in Zeto Desktop or zeto-cli
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **Zeto**! Please do **not** paste API keys, tokens, or private files here.
+        For security vulnerabilities, see [`SECURITY.md`](../../SECURITY.md) instead of opening a public issue.
+  - type: input
+    id: version
+    attributes:
+      label: Zeto Version
+      description: Found in Settings → Updates & Diagnostics (or `zeto version` for CLI).
+      placeholder: "e.g. 0.1.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows 11 (x64)
+        - Windows 10 (x64)
+        - macOS Apple Silicon (arm64)
+        - macOS Intel (x64)
+        - Linux (x64 — DEB)
+        - Linux (x64 — RPM)
+        - Linux (x64 — AppImage)
+        - zeto-cli
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Personal Assistant / Voice / Call Mode
+        - Built-in Web Search / Browser Automation
+        - PC Computer Use Overlay
+        - My Org / WGO / Workboard
+        - Automations / Workflows / Hooks
+        - MCP Pool / Plugins / Skills
+        - Shadow Vault / Files / Terminal
+        - Models / API / Local / ZetBros Account
+        - Auto-Updater / Installer / zeto-cli
+        - UI / Themes / Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly, including what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Zeto
+        2. Go to ...
+        3. Click ...
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostics or error text (sanitized)
+      description: Redact any API keys, emails, or personal file paths before posting.
+      render: text
+    validations:
+      required: false

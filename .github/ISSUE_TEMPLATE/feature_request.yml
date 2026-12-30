@@ -1,0 +1,35 @@
+name: Feature Request
+description: Suggest a capability, connector, skill, or UX improvement for Zeto
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Personal Assistant / Voice / Call Mode
+        - Built-in Web Search / Browser Automation
+        - My Org / WGO / Workboard
+        - Automations / Workflows / Hooks
+        - MCP Pool / Plugins / Skills
+        - Local-First / Shadow Vault
+        - Models / Providers
+        - Installer / zeto-cli / Cross-Platform
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to accomplish?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe how you'd like it to work in Zeto.
+    validations:
+      required: false

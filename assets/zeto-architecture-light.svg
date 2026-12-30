@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="Zeto local-first Pure Rust architecture">
+  <defs>
+    <linearGradient id="bg-light" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eef5f9"/>
+    </linearGradient>
+    <linearGradient id="accent-l" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0891b2"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="320" rx="16" fill="url(#bg-light)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="0" y="0" width="960" height="4" rx="2" fill="url(#accent-l)"/>
+
+  <!-- Header -->
+  <text x="32" y="38" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="16" font-weight="700">Zeto Local-First Architecture</text>
+  <text x="928" y="38" text-anchor="end" fill="#0e7490" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12" font-weight="600">Pure Rust + Tauri v2 · Zero External DBs</text>
+
+  <!-- Left Column: Desktop Shell -->
+  <rect x="32" y="64" width="210" height="224" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="137" y="90" text-anchor="middle" fill="#0e7490" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12" font-weight="700">DESKTOP SHELL &amp; UI</text>
+  <rect x="48" y="106" width="178" height="36" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="137" y="129" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">Personal Assistant &amp; Voice</text>
+  <rect x="48" y="152" width="178" height="36" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="137" y="175" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">My Org, WGO &amp; Workboard</text>
+  <rect x="48" y="198" width="178" height="36" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="137" y="221" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">In-App Browser &amp; Workflows</text>
+  <rect x="48" y="244" width="178" height="28" rx="8" fill="#ecfeff" stroke="#0891b2"/>
+  <text x="137" y="262" text-anchor="middle" fill="#0e7490" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="600">zeto-cli · Signed Auto-Update</text>
+
+  <!-- Arrow 1 -->
+  <line x1="242" y1="176" x2="296" y2="176" stroke="#0891b2" stroke-width="2" stroke-dasharray="4 3"/>
+  <polygon points="296,171 306,176 296,181" fill="#0891b2"/>
+  <text x="274" y="164" text-anchor="middle" fill="#475569" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10">127.0.0.1</text>
+  <text x="274" y="194" text-anchor="middle" fill="#475569" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10">Bearer Auth</text>
+
+  <!-- Middle Column: Pure Rust Core -->
+  <rect x="308" y="64" width="344" height="224" rx="12" fill="#ffffff" stroke="#0891b2" stroke-width="1.5"/>
+  <text x="480" y="90" text-anchor="middle" fill="#0e7490" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12" font-weight="700">PURE RUST CORE RUNTIME</text>
+
+  <rect x="326" y="106" width="148" height="46" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="400" y="126" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">Embedded redb</text>
+  <text x="400" y="142" text-anchor="middle" fill="#475569" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10">Chats, Org, Tasks, Hooks</text>
+
+  <rect x="486" y="106" width="148" height="46" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="560" y="126" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">Shadow Vault</text>
+  <text x="560" y="142" text-anchor="middle" fill="#475569" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10">SHA-256 Zero-Git Rollback</text>
+
+  <rect x="326" y="162" width="148" height="46" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="400" y="182" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">Built-in Web Search</text>
+  <text x="400" y="198" text-anchor="middle" fill="#475569" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10">LRU Cache · CDP Browser</text>
+
+  <rect x="486" y="162" width="148" height="46" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="560" y="182" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">MCP Pool &amp; Skills</text>
+  <text x="560" y="198" text-anchor="middle" fill="#475569" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10">Skill Guard · Learn Mode</text>
+
+  <rect x="326" y="218" width="148" height="54" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="400" y="240" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">OS Credential Vault</text>
+  <text x="400" y="256" text-anchor="middle" fill="#475569" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10">DPAPI · Keychain · Secret Svc</text>
+
+  <rect x="486" y="218" width="148" height="54" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="560" y="240" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11.5" font-weight="600">Safety &amp; Overlays</text>
+  <text x="560" y="256" text-anchor="middle" fill="#475569" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10">Sandbox/Std/Full · Kill Switch</text>
+
+  <!-- Arrow 2 -->
+  <line x1="652" y1="176" x2="706" y2="176" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"/>
+  <polygon points="706,171 716,176 706,181" fill="#2563eb"/>
+  <text x="684" y="164" text-anchor="middle" fill="#475569" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10">HTTPS /</text>
+  <text x="684" y="194" text-anchor="middle" fill="#475569" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="10">Loopback</text>
+
+  <!-- Right Column: Models & Channels -->
+  <rect x="718" y="64" width="210" height="224" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="823" y="90" text-anchor="middle" fill="#1d4ed8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12" font-weight="700">MODELS &amp; CHANNELS</text>
+  <rect x="734" y="106" width="178" height="36" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="823" y="129" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">Local (Ollama / llama.cpp)</text>
+  <rect x="734" y="152" width="178" height="36" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="823" y="175" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">BYO Official Provider APIs</text>
+  <rect x="734" y="198" width="178" height="36" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="823" y="221" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">ZetBros Cloud (PKCE)</text>
+  <rect x="734" y="244" width="178" height="28" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="823" y="262" text-anchor="middle" fill="#1d4ed8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="600">8 Free Connectors + Mobile</text>
+</svg>

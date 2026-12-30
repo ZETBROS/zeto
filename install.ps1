@@ -13,24 +13,100 @@ param(
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 $Repo = "ZETBROS/zeto"
+try { [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false) } catch {}
+
+function Expand-BoxGlyph {
+  param([string]$Encoded)
+  return $Encoded `
+    -replace '#', ([string][char]0x2588) `
+    -replace '\]', ([string][char]0x2557) `
+    -replace '\[', ([string][char]0x255A) `
+    -replace '=', ([string][char]0x2550) `
+    -replace '\}', ([string][char]0x255D) `
+    -replace '\{', ([string][char]0x2554) `
+    -replace '\|', ([string][char]0x2551)
+}
+
+function Show-ZetoLogoBanner {
+  $glyphs = @{
+    'Z' = @('#######]','[==###{}','  ###{} ',' ###{}  ','#######]','[======}')
+    'E' = @('#######]','##{====}','#####]  ','##{==}  ','#######]','[======}')
+    'T' = @('########]','[==##{==}','   ##|   ','   ##|   ','   ##|   ','   [=}   ')
+    'O' = @(' ######] ','##{===##]','##|   ##|','##|   ##|','[######{}',' [=====} ')
+    'B' = @('######] ','##{==##]','######{}','##{==##]','######{}','[=====} ')
+    'Y' = @('##]   ##]','[##] ##{}',' [####{} ','  [##{}  ','   ##|   ','   [=}   ')
+    'R' = @('######] ','##{==##]','######{}','##{==##]','##|  ##|','[=}  [=}')
+    'S' = @('#######]','##{====}','#######]','[====##|','#######|','[======}')
+  }
+  $words = @('ZETO', 'BY', 'ZETBROS')
+  $maxW = 0
+  foreach ($w in $words) {
+    $wl = 0
+    foreach ($ch in $w.ToCharArray()) { $wl += $glyphs[[string]$ch][0].Length }
+    if ($wl -gt $maxW) { $maxW = $wl }
+  }
+  $width = $maxW + 8
+  $useColor = [Environment]::UserInteractive -and -not $env:NO_COLOR
+  $esc = [char]27
+  $bg = "$esc[48;2;8;20;38m"
+  $white = "$esc[38;2;240;246;252m"
+  $blue = "$esc[38;2;0;174;207m"
+  $reset = "$esc[0m"
+
+  if ($useColor) { Write-Host "$bg$(' ' * $width)$reset" } else { Write-Host "" }
+  foreach ($w in $words) {
+    $wl = 0
+    foreach ($ch in $w.ToCharArray()) { $wl += $glyphs[[string]$ch][0].Length }
+    $left = [int][Math]::Floor(($width - $wl) / 2)
+    $right = $width - $left - $wl
+    for ($i = 0; $i -lt 6; $i++) {
+      $line = ""
+      foreach ($ch in $w.ToCharArray()) {
+        $seg = Expand-BoxGlyph $glyphs[[string]$ch][$i]
+        if ($useColor) {
+          $fg = if ($ch -eq 'O') { $blue } else { $white }
+          $line += "$fg$seg"
+        } else {
+          $line += $seg
+        }
+      }
+      if ($useColor) {
+        Write-Host "$bg$(' ' * $left)$line$(' ' * $right)$reset"
+      } else {
+        Write-Host "$(' ' * $left)$line"
+      }
+    }
+    if ($useColor) { Write-Host "$bg$(' ' * $width)$reset" } else { Write-Host "" }
+  }
+  Write-Host ""
+}
 
 function Show-ZetoBanner {
   param([string]$Message)
-  $frames = @("◜", "◠", "◝", "◞", "◡", "◟")
+  $frames = @(
+    [string][char]0x25DC,
+    [string][char]0x25E0,
+    [string][char]0x25DD,
+    [string][char]0x25DF,
+    [string][char]0x25E1,
+    [string][char]0x25DE
+  )
   if ([Environment]::UserInteractive -and -not $env:NO_COLOR) {
-    $cyan = [char]27 + "[38;2;56;189;248m"
-    $blue = [char]27 + "[38;2;59;130;246m"
+    $cyan = [char]27 + "[38;2;0;174;207m"
+    $white = [char]27 + "[38;2;240;246;252m"
     $reset = [char]27 + "[0m"
     for ($i = 0; $i -lt 6; $i++) {
       $o = $frames[$i % $frames.Count]
-      Write-Host -NoNewline "`r  ${blue}Zet${cyan}${o}${reset}  $Message"
+      Write-Host -NoNewline "`r  ${white}Zet${cyan}${o}${reset}  $Message"
       Start-Sleep -Milliseconds 60
     }
-    Write-Host "`r  ${blue}Zet${cyan}O${reset}  $Message   "
+    Write-Host "`r  ${white}Zet${cyan}O${reset}  $Message   "
   } else {
     Write-Host "  ZetO  $Message"
   }
 }
+
+Show-ZetoLogoBanner
 
 $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x64" }
 if ($arch -ne "x64") {

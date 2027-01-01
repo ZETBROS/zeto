@@ -1,0 +1,4 @@
+# Portable Cargo config — no machine-specific absolute paths.
+# Standard MSVC and MinGW/GNU toolchains resolve dlltool/windres from PATH automatically.
+# If your local Windows GNU environment has spaces in $USERPROFILE and uses the bundled shim,
+# pass it via CARGO_ENCODED_RUSTFLAGS ("-C\x1fdlltool=<path>/src-tauri/tools/bin/dlltool_shim.exe").

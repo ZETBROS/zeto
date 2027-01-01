@@ -1,22 +1,21 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/zetbros-logo-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/zetbros-logo-light.png">
-  <img alt="Zeto by ZetBros" src="assets/zetbros-logo-light.png" width="380">
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/zetbros-logo-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="public/brand/zetbros-logo-light.png">
+  <img alt="Zeto by ZetBros" src="public/brand/zetbros-logo-light.png" width="380">
 </picture>
 
-### **Zeto — Local-First AI Operator, Assistant & Organization**
+# Zeto: a local-first AI operator
 
-**Built in Pure Rust. Runs locally. Owns your workspace safely.**
+**Rust core, React UI. Runs on your machine. Open source.**
 
 <p>
-  <a href="https://github.com/ZETBROS/zeto/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/ZETBROS/zeto?style=flat-square&color=0891b2&label=release"></a>
+  <a href="https://github.com/ZETBROS/zeto/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ZETBROS/zeto?style=flat-square&color=0891b2&label=release"></a>
   <a href="https://github.com/ZETBROS/zeto/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/ZETBROS/zeto/total?style=flat-square&color=2563eb&label=downloads"></a>
   <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-334155?style=flat-square">
-  <img alt="Pure Rust + Tauri v2" src="https://img.shields.io/badge/core-Pure%20Rust%20%2B%20Tauri%20v2-0f766e?style=flat-square">
+  <img alt="Rust and Tauri v2" src="https://img.shields.io/badge/core-Rust%20%2B%20Tauri%20v2-0f766e?style=flat-square">
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-1d4ed8?style=flat-square"></a>
-  <img alt="Binaries Only" src="https://img.shields.io/badge/repo-releases%20only-475569?style=flat-square">
 </p>
 
 <p>
@@ -26,83 +25,89 @@
   <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
   <a href="#zeto-cli">CLI</a> &nbsp;·&nbsp;
   <a href="#verify-downloads">Verify</a> &nbsp;·&nbsp;
+  <a href="#build-from-source">Build</a> &nbsp;·&nbsp;
+  <a href="#contributing">Contributing</a> &nbsp;·&nbsp;
   <a href="SECURITY.md">Security</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 </div>
 
-> **Official distribution repository.** This repo hosts **release installers, install wrappers, documentation, and signed auto-update manifests only** — no application source code is stored here.
-> Visit [zetbros.com](https://zetbros.com) or manage your linked cloud account at [zeto.zetbros.com](https://zeto.zetbros.com).
+**Zeto** (`com.zetbros.zeto`) is a desktop AI agent built with **Rust** (`src-tauri/`) and **React 19 + TypeScript + Vite** (`src/`) on **Tauri v2**. It runs an embedded loopback API backed by an embedded **`redb`** database, and keeps your chats, workspaces, memories, workflows and encrypted credentials on your own computer. This repository holds the full source, the install scripts and the releases.
+
+> **Read this first:** Zeto is an agent that can run commands and change files with your user account's rights. Its permission levels are not operating-system isolation. See [SECURITY.md](./SECURITY.md).
 
 ---
 
 ## Quick Install
 
-Install the latest Zeto desktop release with automatic `SHA256SUMS` verification:
-
-**Windows (x64 · PowerShell)**
+**Windows (x64, PowerShell)**
 ```powershell
 irm https://raw.githubusercontent.com/ZETBROS/zeto/main/install.ps1 | iex
 ```
 
-**macOS (Apple Silicon & Intel) & Linux (x64)**
+This downloads the installer from the latest GitHub release, checks its SHA-256 against the release's `SHA256SUMS`, installs Zeto without a wizard and opens it. To update, quit Zeto and run the same command again.
+
+**macOS and Linux**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ZETBROS/zeto/main/install.sh | sh
 ```
 
-<details>
-<summary>Wrapper options (pinned version, silent install, Linux format, dry-run)</summary>
+No macOS or Linux releases are published yet, so on those systems [build from source](#build-from-source).
 
-**Windows (`install.ps1`)**
+<details>
+<summary>Options (pinned version, interactive or silent install, Linux format, dry run)</summary>
+
 ```powershell
-.\install.ps1 -Version "v0.1.2" -Silent
+.\install.ps1 -Version v0.1.2 -Silent
 .\install.ps1 -DryRun
 ```
 
-**macOS / Linux (`install.sh`)**
 ```bash
 sh install.sh --version v0.1.2 --format appimage   # deb | rpm | appimage
 sh install.sh --dry-run
 ```
+
+All options are in the [installer guide](./packaging/installers/README.md).
 </details>
 
 ---
 
 ## Downloads
 
-Grab signed installers and checksums directly from **[Releases](https://github.com/ZETBROS/zeto/releases/latest)**:
+Installers and checksums are on the **[Releases](https://github.com/ZETBROS/zeto/releases/latest)** page.
 
 | Platform | Package | Status |
 | :--- | :--- | :--- |
-| **Windows (x64)** | `Zeto_<version>_x64-setup.exe` + `.sig` | Live |
-| **Windows CLI (x64)** | `zeto-cli-windows-x64.exe` (~372 KB) | Live (`v0.1.2+`) |
-| **macOS (Apple Silicon / arm64)** | `Zeto_<version>_aarch64.dmg` | CI configured |
-| **macOS (Intel / x64)** | `Zeto_<version>_x64.dmg` | CI configured |
-| **Linux (x64)** | `.AppImage`, `.deb`, `.rpm` | CI configured |
+| **Windows (x64)** | `Zeto_<version>_x64-setup.exe` (about 10 MB) and `.sig` | Published |
+| **Windows CLI (x64)** | `zeto-cli-windows-x64.exe` | Published since `v0.1.2` |
+| **macOS (Apple Silicon and Intel)** | `.dmg` | Release workflow configured; none published |
+| **Linux (x64)** | `.AppImage`, `.deb`, `.rpm` | Release workflow configured; none published |
 
-> Every release also includes `SHA256SUMS` and `latest.json` for verified auto-updates.
+Each release has `SHA256SUMS` and `latest.json`, which the in-app updater reads.
+
+**Zeto is not code signed.** If you download the installer in a browser:
+
+- Windows may show *"Windows protected your PC"*. Choose **More info → Run anyway**.
+- Smart App Control, where it is turned on, may block unsigned apps without offering that choice.
 
 ---
 
-## Why Zeto?
+## Why Zeto
 
-Most AI wrappers are heavy Electron shells tied to one cloud vendor. **Zeto** is a **~9.5 MB Pure Rust desktop operator** built to live on your machine — combining a personal assistant, built-in web search, browser & PC automation, a structured AI organization, and local-first safety into one app.
-
-| Specialty | What You Get |
+| Specialty | What you get |
 | :--- | :--- |
-| **Personal Assistant & Voice** | Continuous sliding-context assistant (`200k` tokens default), live thinking stream, `Task` / `Plan` / `Goal` / `Compact` modes, side questions (`btw`), voice typing, and interactive **Call Mode** with local neural TTS & barge-in captions. |
-| **Built-in Web Search** | Integrated web search right inside the runtime with a 5-minute LRU cache — no brittle external search plugins needed for everyday lookups. |
-| **In-App Browser & PC Control** | Docked native browser tabs with CDP accessibility-tree automation, plus desktop **Computer Use** gated by permissions. Always transparent with a **blue edge glow**, `"Zeto is controlling your PC / browser"` banner, animated pointer arrow, and short live thinking caption (hidden cleanly during screenshots). |
-| **My Org, WGO & Workboard** | Run a real hierarchy inside Zeto: **CEO → Departments → Managers → Employees / Workers**. Track live status and approvals in **WGO** (*What's Going On*), manage deliverables on the **Workboard**, enforce a read-only **Rule Book**, isolate folders strictly down the hierarchy, and monitor budgets & spend. |
-| **Local-First & Zero-Git Shadow Vault** | Data lives in an embedded Rust **`redb`** database — no Docker, Redis, Postgres, or external vector DBs. **Shadow Vault** adds SHA-256 content-addressed snapshots, Myers word-level diffs, dry-run previews, and safe two-step rollback on **any** folder, even without `.git`. |
-| **Pure Rust + Tauri v2 Core** | Native speed, tiny installer (~9.5 MB), low idle memory, single-instance locking, and constant-time per-launch loopback Bearer authentication (`127.0.0.1`). |
-| **Visual Workflows & Automations** | Node-based **Automation Studio** with cron schedules, HMAC-SHA256 webhooks, app-event triggers, HTTP/MCP/browser/shell/code nodes, branching & loops, instant cancellation, and a global **Emergency Pause** kill switch. |
-| **MCP Pool, Plugins & Skill Guard** | Pooled MCP (`2024-11-05`) connections over Streamable HTTP/SSE and stdio JSON-RPC, hierarchical plugin/MCP delegation down your org tree, **13 Core Skills + 21 Domain Skills**, Learn Mode, and static **Skill Guard** scanning for secrets, prompt injection, and destructive commands. |
-| **Bring Any Model — or Local** | Connect **Local** servers (Ollama, llama.cpp), **BYO official APIs** (OpenAI, Anthropic, Google Gemini, DeepSeek, Qwen, Moonshot, Mistral, Muse), or optional **ZetBros Cloud** credits via RFC 8252 loopback PKCE. Dynamic `models.dev` catalog matches exact model reasoning levels, with split **ZetBros** (tokens + cost/credits) vs **API / Local** (tokens only) usage graphs. |
-| **Free Messaging Connectors** | Bridge **Telegram, Discord, Slack, LINE** (Reply API), **Matrix, Zulip, Mattermost, Signal** (`signal-cli-rest-api`), and a paired mobile companion — all with sender allowlists and encrypted secrets. |
-| **Encrypted OS Credential Vault** | Windows DPAPI, macOS Keychain (AES-256-GCM), and Linux Secret Service (AES-256-GCM) with fail-closed recovery, `0600` Unix fallback creation, masked API responses, and secret-free `zeto-backup-v1` ZIP exports. |
-| **Signed Auto-Updates** | Ed25519 **Minisign** signature verification on every update (`1AEC0780B5675D59`), a minimal bare sidebar update icon when a release is ready, a centered blurred progress modal with auto-restart, and a local `bug-reports` diagnostics folder. |
+| **Personal assistant and voice** | A continuing assistant with a sliding context (`200k` tokens by default), live thinking, `Task` / `Plan` / `Goal` / `Compact` modes, side questions (`btw`), voice typing, and **Call Mode** with optional local neural text-to-speech and captions. |
+| **Built-in web search** | Web search inside the runtime, with results cached for 5 minutes. |
+| **Browser and computer control** | Embedded browser tabs with DevTools-protocol automation, and desktop **Computer Use** on Windows, both gated by permission level, with an on-screen banner and pointer while the agent drives. |
+| **My Org, WGO and Workboard** | A hierarchy of agents (CEO, departments, managers, workers) with approvals, live status in **WGO** (*What's Going On*), a task board, a rule book, per-role limits and spend tracking. |
+| **Local first, with rollback** | Data lives in an embedded `redb` database; no Docker or database server. **Shadow Vault** keeps SHA-256 content-addressed checkpoints of a workspace, with diffs and restore, even without Git. |
+| **Workflows and automations** | A node-based editor with schedules, signed webhooks, app-event triggers, HTTP, MCP, browser, shell and code nodes, branching and loops, and a global **Emergency Pause**. |
+| **MCP, plugins and skills** | Pooled MCP connections over HTTP and stdio, **14 core skills** and **21 domain skills**, Learn Mode, and **Skill Guard**, which scans skills for secrets, prompt injection and destructive commands. |
+| **Your own models** | API keys for Anthropic, OpenAI, Google Gemini, xAI Grok and DeepSeek, or an OpenAI-compatible endpoint such as Ollama on your machine. Reasoning levels come from what the provider reports. |
+| **Messaging connectors** | Telegram, Discord (needs your own relay), Slack, LINE, Matrix, Zulip, Mattermost, Signal and a mobile companion API. Some need a public HTTPS tunnel. Set a sender allowlist: an empty one accepts anyone. |
+| **Encrypted credentials** | Windows DPAPI, or AES-256-GCM with a key in macOS Keychain or Linux Secret Service. Backups (`zeto-backup-v1`) leave secrets out. |
+| **Signed updates** | The in-app updater verifies a Minisign signature on every update (key ID `1AEC0780B5675D59`). |
 
 ---
 
@@ -113,77 +118,190 @@ Most AI wrappers are heavy Electron shells tied to one cloud vendor. **Zeto** is
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/zeto-architecture-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/zeto-architecture-light.svg">
-  <img alt="Zeto local-first Pure Rust architecture" src="assets/zeto-architecture-light.svg" width="900">
+  <img alt="Zeto architecture: desktop UI, Rust core, models and channels" src="assets/zeto-architecture-light.svg" width="900">
 </picture>
 
 </div>
 
-Every desktop session spins up an isolated loopback runtime (`127.0.0.1`) protected by a fresh 256-bit Bearer token. Credentials stay encrypted in your OS vault, workspace edits are checkpointed in the local Shadow Vault, and optional cloud linking uses RFC 8252 browser PKCE — passwords are never typed into the app.
+The desktop app starts a loopback API on `127.0.0.1` with a new random token at each launch. Credentials are encrypted with your operating system's facilities and checkpoints are stored locally. Details are in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
 ---
 
 ## `zeto-cli`
 
-A standalone, zero-dependency Pure Rust CLI (~372 KB) featuring an animated orbital **`O`** emblem in your terminal:
+A small, dependency-free command-line installer and diagnostics tool (`zeto-cli/`). Download `zeto-cli-windows-x64.exe` from a release, or build it with `cargo build --release --manifest-path zeto-cli/Cargo.toml`.
+
+Output of `zeto banner` from the current source, without colour:
 
 ```text
-   ╭●━━━╮
-  ┃      ┃     Zeto CLI
-  ┃  Z   ┃     Local-first AI Operator
-  ┃      ┃
-   ╰━━━━╯
+
+                ███████╗███████╗████████╗ ██████╗
+                ╚══███╔╝██╔════╝╚══██╔══╝██╔═══██╗
+                  ███╔╝ █████╗     ██║   ██║   ██║
+                 ███╔╝  ██╔══╝     ██║   ██║   ██║
+                ███████╗███████╗   ██║   ╚██████╔╝
+                ╚══════╝╚══════╝   ╚═╝    ╚═════╝
+
+                        ██████╗ ██╗   ██╗
+                        ██╔══██╗╚██╗ ██╔╝
+                        ██████╔╝ ╚████╔╝
+                        ██╔══██╗  ╚██╔╝
+                        ██████╔╝   ██║
+                        ╚═════╝    ╚═╝
+
+    ███████╗███████╗████████╗██████╗ ██████╗  ██████╗ ███████╗
+    ╚══███╔╝██╔════╝╚══██╔══╝██╔══██╗██╔══██╗██╔═══██╗██╔════╝
+      ███╔╝ █████╗     ██║   ██████╔╝██████╔╝██║   ██║███████╗
+     ███╔╝  ██╔══╝     ██║   ██╔══██╗██╔══██╗██║   ██║╚════██║
+    ███████╗███████╗   ██║   ██████╔╝██║  ██║╚██████╔╝███████║
+    ╚══════╝╚══════╝   ╚═╝   ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚══════╝
+
+Zeto CLI v0.1.3 — by ZetBros
+
+Usage: zeto <command> [options]
+
+Commands:
+  banner             Show the ZETO BY ZETBROS banner
+  install [--dry-run] [--version <tag>]   Install Zeto for this OS/arch
+  update  [--dry-run]                     Check and install the latest release
+  doctor | status    Inspect installation, database, bug reports & latest version
+  open               Launch the installed Zeto desktop app
+  version            Print Zeto CLI version
 ```
 
 | Command | Description |
 | :--- | :--- |
-| `zeto` / `zeto banner` | Play the animated orbital ZetO logo and print available commands |
-| `zeto install [--dry-run] [--version <tag>]` | Download, verify `SHA256SUMS`, and install Zeto for your OS |
-| `zeto update [--dry-run]` | Check `ZETBROS/zeto` for the latest release and upgrade |
-| `zeto doctor` / `zeto status` | Inspect installed binary, `redb` database, `bug-reports` folder & latest version |
-| `zeto open` | Launch the installed Zeto desktop application |
-| `zeto version` | Print the `zeto-cli` version |
+| `zeto` / `zeto banner` | Show the ZETO BY ZETBROS banner and the commands |
+| `zeto install [--dry-run] [--version <tag>]` | Run the install script for your system |
+| `zeto update [--dry-run]` | Check `ZETBROS/zeto` for a newer release and install it |
+| `zeto doctor` / `zeto status` | Inspect the installed app, database, bug-report folder and latest version |
+| `zeto open` | Open the installed desktop app |
+| `zeto version` | Print the CLI version |
 
 ---
 
 ## Verify Downloads
 
-Verify installer integrity against `SHA256SUMS` from the same release before running:
+Compare the file with its line in `SHA256SUMS` from the same release before you run it.
 
 **Windows (PowerShell)**
 ```powershell
-Get-FileHash .\Zeto_0.1.2_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Zeto_<version>_x64-setup.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS
 ```
 
-**macOS / Linux**
+**macOS and Linux**
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-# or on macOS:
+# on macOS:
 shasum -a 256 -c SHA256SUMS --ignore-missing
 ```
 
-**In-App Updater Public Key ID:** `1AEC0780B5675D59` (Minisign Ed25519 — checked automatically by Zeto on every update download).
-
-> **Note about GitHub's auto-attached `Source code (zip/tar.gz)` links:** GitHub automatically adds those archives to every Release tag. In this repository they contain only the public files listed here (`README.md`, `CHANGELOG.md`, `SECURITY.md`, `LICENSE`, `install.ps1`, `install.sh`, `assets/`, and issue templates) — **no Zeto application source code**.
+The checksum comes from the same release as the download, so it catches a damaged or swapped file but does not prove who built it. In-app updates are checked against the updater public key, ID `1AEC0780B5675D59`.
 
 ---
 
-## Security & Support
+## Build from Source
 
-- **Security vulnerabilities:** Please read [`SECURITY.md`](SECURITY.md) and report privately — never in public issues.
-- **Bug reports & feature requests:** Use the structured forms under **[Issues](https://github.com/ZETBROS/zeto/issues/new/choose)**.
-- **ZetBros Homepage:** [zetbros.com](https://zetbros.com)
-- **ZetBros Cloud Account & Credits:** [zeto.zetbros.com](https://zeto.zetbros.com)
+You need **Node.js 24**, **Rust stable** and the Tauri v2 system dependencies:
+
+- **Windows:** MSVC Build Tools and the WebView2 Runtime
+- **macOS:** Xcode Command Line Tools (macOS 12.0 or later)
+- **Linux (Ubuntu 22.04+):** `libwebkit2gtk-4.1-dev`, `libappindicator3-dev`, `librsvg2-dev`, `patchelf`, `libxdo-dev`, `libssl-dev`, `pkg-config` (plus `rpm` and `gnupg` to build release packages)
+
+```bash
+git clone https://github.com/ZETBROS/zeto.git
+cd zeto
+npm ci
+npm run tauri:dev
+```
+
+A source build checks the official ZetBros releases for updates; see [Forking](#forking). It also shares its data folder with an installed Zeto unless you set `ZETO_DATA_DIR`.
+
+| Command | Purpose |
+| :--- | :--- |
+| `npm run dev` | Frontend dev server (`127.0.0.1:4200`) |
+| `npm run build` | Type check and build the frontend into `dist/` |
+| `npm test` | Frontend unit tests |
+| `npm run tauri:dev` | Desktop app in development mode |
+| `npm run tauri:build` | Build platform installers |
+| `cargo test --locked --lib` | Rust unit tests (from `src-tauri/`, after `npm run build`) |
+
+| Variable | Purpose |
+| :--- | :--- |
+| `ZETO_DATA_DIR` | Use another data folder |
+| `ZET_OPERATOR_PORT` | Fix the API port (default: random in the desktop app, `4201` with `--web-only`) |
+| `ZETO_WEB_ONLY` | `1` (or `--web-only`) runs the API without a window |
+| `ZETO_API_TOKEN` | Fixed token for `--web-only` (otherwise random) |
+| `ZETO_UPDATER_PUBKEY` | Override the updater public key |
+| `ZETO_UPDATER_ENDPOINT` | Override the update feed URL |
+| `ZETO_CRASH_REPORT_ENDPOINT` | Optional HTTPS endpoint for crash reports; none by default |
+
+### Repository layout
+
+```text
+.github/             CI, release workflow, issue and pull request templates
+assets/              README drawings
+docs/                Guides
+local-skills/        21 domain skills and 18 reference playbooks
+skills/              14 core skills (built into the app)
+packaging/           Installer guide and tests, release signature checks
+public/              Brand images and wallpapers
+src/                 React + TypeScript frontend
+src-tauri/           Tauri app and Rust backend
+tests/               Frontend tests
+zeto-cli/            Command-line tool
+install.ps1          Windows install script
+install.sh           macOS and Linux install script
+```
+
+### Importing a domain skill
+
+Domain skills stay on disk to keep the startup prompt small. Import one by asking Zeto to run `create_skill_from_file` with `file_path: "<repo-root>/local-skills/<pack>/<slug>/SKILL.md"` and `category: "<pack>"`, or `POST /api/skills` with `filePath` (token required).
 
 ---
+
+## Documentation
+
+| Guide | Description |
+| :--- | :--- |
+| [User guide](./docs/USER-GUIDE.md) | Setup, providers, chats and daily use |
+| [Features](./docs/FEATURES.md) | Agents, workflows, connectors, browser, Git and planning |
+| [Architecture](./docs/ARCHITECTURE.md) | Shell, embedded server, database and data flow |
+| [Models](./docs/MODELS.md) | Model guide: benchmarks, prices and lifecycle |
+| [Connectors](./docs/CONNECTORS.md) | Setting up messaging and mobile connectors |
+| [Shadow Vault](./docs/SHADOW-VAULT.md) | Checkpoints, diffs and rollback |
+| [Security and privacy](./docs/SECURITY-AND-PRIVACY.md) | Vault, permissions, authentication and redaction |
+| [API reference](./docs/API-REFERENCE.md) | Loopback HTTP and SSE endpoints |
+| [Signing and releases](./docs/SIGNING-AND-RELEASES.md) | Release pipeline and signing |
+| [Updates and crash reporting](./docs/UPDATES-AND-CRASH-REPORTING.md) | Updater and crash reports |
+| [Website distribution](./docs/WEBSITE-DISTRIBUTION.md) | Planned downloads on zetbros.com |
+| [Troubleshooting](./docs/TROUBLESHOOTING.md) | Common problems |
+
+Also: [core skills](./skills/README.md) and [domain skills](./local-skills/README.md).
+
+---
+
+## Status
+
+- Source on `main` is version `0.1.3`, which is not released yet. The one-line commands install the latest published release; see the [changelog](./CHANGELOG.md).
+- **Coming soon:** ZetBros account sign-in and subscription credits. The app contains early sign-in screens, but the feature is not offered yet. Use your own API keys or a local model.
+
+## Contributing
+
+Bug reports, fixes, skills and docs are welcome. Start with [CONTRIBUTING.md](./CONTRIBUTING.md), and use the [issue forms](https://github.com/ZETBROS/zeto/issues/new/choose). Report security problems [privately](./SECURITY.md).
+
+## Forking
+
+You are free to fork Zeto and build your own. A fork you distribute needs its own updater key and feed, app identity and, if you offer them, sign-in service and signing certificates; otherwise its users are offered ZetBros releases as updates. The [forking checklist](./CONTRIBUTING.md#forking) lists every file. Please do not present a fork as an official ZetBros build.
 
 ## License
 
-Licensed under the **[MIT License](LICENSE)** — see `LICENSE` for full terms and the third-party credentials notice.
+**[MIT](LICENSE)**, with a notice on credentials and forks in the same file. The skill folders are **Apache-2.0**: [skills/LICENSE](./skills/LICENSE) and [local-skills/LICENSE](./local-skills/LICENSE).
 
 <div align="center">
   <br>
-  <img alt="ZetBros O" src="assets/zetbros-o.png" width="44">
+  <img alt="ZetBros O" src="public/brand/zetbros-o.png" width="44">
   <br>
-  <sub>Built by <strong>ZetBros</strong> · Local-first AI tools in Pure Rust</sub>
+  <sub>Built by <strong><a href="https://zetbros.com">ZetBros</a></strong></sub>
 </div>

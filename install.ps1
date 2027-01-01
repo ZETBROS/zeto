@@ -1,18 +1,41 @@
-﻿<#
+<#
 .SYNOPSIS
   Official Windows installer wrapper for Zeto by ZetBros.
-  Usage: irm https://zetbros.com/install.ps1 | iex
-  Optional flags when run as a file: -Version "v0.1.1" -Silent -DryRun
+  Usage: irm https://raw.githubusercontent.com/ZETBROS/zeto/main/install.ps1 | iex
+  Downloads the installer, checks its SHA-256 against SHA256SUMS, installs Zeto silently
+  and opens it.
+  Optional flags when run as a file: -Version "v0.1.1" -Interactive -Silent -DryRun -AllowUnsigned
+    -Interactive    open the normal installer window instead of installing silently
+    -Silent         install silently and do not open Zeto afterwards
+    -DryRun         say what would be downloaded, then stop
+    -AllowUnsigned  accept an unsigned build although a publisher is pinned below
+  A silent install is refused while Zeto is running, because the installer would force it
+  closed. Releases are not code signed unless a publisher is pinned below.
+  From an administrator PowerShell, Zeto is installed but not opened.
 #>
 param(
   [string]$Version = "latest",
+  [switch]$Interactive,
   [switch]$Silent,
-  [switch]$DryRun
+  [switch]$DryRun,
+  [switch]$AllowUnsigned
 )
 
+# Everything runs in a child scope so "irm ... | iex" leaves the terminal session as it was.
+# Never use "exit" in this script: under iex it would close the user's window.
+& {
+Set-StrictMode -Off
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 $Repo = "ZETBROS/zeto"
+# Release signing pin, set by the maintainer: the exact Subject of the Authenticode
+# certificate that signs Zeto releases. While empty, only the checksum is enforced.
+$ExpectedPublisher = ""
+# Where the NSIS installer (install mode "currentUser") records an installation.
+$ProductKey = "HKCU:\Software\ZetBros\Zeto"
+$UninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Zeto"
+# Whether this PowerShell runs as administrator. Kept on one line: the tests replace it.
+$Elevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 try { [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false) } catch {}
 
 function Expand-BoxGlyph {
@@ -106,7 +129,116 @@ function Show-ZetoBanner {
   }
 }
 
+function ConvertTo-ZetoText {
+  param($Content)
+  # Windows PowerShell and PowerShell 7 return byte[] for application/octet-stream assets.
+  if ($Content -is [byte[]]) {
+    $text = [System.Text.Encoding]::UTF8.GetString($Content)
+  } elseif ($Content -is [string]) {
+    $text = $Content
+  } else {
+    throw "SHA256SUMS response has an unsupported content type. Refusing to install."
+  }
+  return $text.TrimStart([char]0xFEFF)
+}
+
+function Assert-ZetoChecksum {
+  param([string]$Path, [string]$FileName, [string]$SumsUrl)
+  try {
+    $response = Invoke-WebRequest -Uri $SumsUrl -UseBasicParsing -TimeoutSec 20
+  } catch {
+    throw "Could not download SHA256SUMS from $SumsUrl ($($_.Exception.Message)). Refusing to install an unverified download."
+  }
+  $digests = @()
+  foreach ($line in ((ConvertTo-ZetoText $response.Content) -split "`r?`n")) {
+    if ($line -match '^\s*(\S+)[ \t]+\*?(\S.*?)\s*$' -and $Matches[2] -ceq $FileName) {
+      $digests += $Matches[1]
+    }
+  }
+  if ($digests.Count -ne 1) {
+    throw "Expected exactly one SHA256SUMS entry for $FileName, found $($digests.Count). Refusing to install."
+  }
+  $expected = $digests[0]
+  if ($expected -notmatch '^[0-9a-fA-F]{64}$') {
+    throw "Malformed SHA-256 entry for $FileName in SHA256SUMS. Refusing to install."
+  }
+  if (-not (Get-Command Get-FileHash -ErrorAction SilentlyContinue)) {
+    throw "Get-FileHash is not available, so the download cannot be verified. Refusing to install."
+  }
+  $actual = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
+  if ($actual -ine $expected) {
+    throw "SHA-256 mismatch for $FileName! Expected $expected, got $actual."
+  }
+  Show-ZetoBanner "Checksum verified ($($actual.Substring(0, 12))...)"
+}
+
+function Assert-ZetoSignature {
+  param([string]$Path, [string]$FileName)
+  $signature = Get-AuthenticodeSignature -LiteralPath $Path
+  $status = [string]$signature.Status
+  if ($status -ne "Valid" -and $status -ne "NotSigned") {
+    # A broken or untrusted signature is refused in every mode.
+    throw "Authenticode verification failed for $FileName (status: $status). Refusing to run it."
+  }
+  if (-not $ExpectedPublisher) {
+    if ($status -eq "Valid") {
+      Write-Host "  Note: no publisher is pinned in this script, so only the SHA-256 checksum was verified."
+    } else {
+      Write-Host "  Note: Zeto is not code signed. Only the SHA-256 checksum was verified."
+    }
+    return
+  }
+  if ($status -eq "Valid") {
+    $subject = [string]$signature.SignerCertificate.Subject
+    if ($subject -cne $ExpectedPublisher) {
+      throw "$FileName is signed by an unexpected publisher ($subject). Refusing to run it."
+    }
+    Show-ZetoBanner "Publisher signature verified"
+    return
+  }
+  if (-not $AllowUnsigned) {
+    throw "$FileName is not Authenticode signed. Refusing to run it. To accept an unsigned build, run this script as a file with -AllowUnsigned."
+  }
+  Write-Warning "$FileName is not Authenticode signed."
+  Write-Warning "-AllowUnsigned: running an installer whose publisher is NOT verified. The checksum only shows it matches the release listing."
+}
+
+# The folder the installer will write to: the one it recorded last time, else its default.
+function Get-ZetoTargetExe {
+  $dir = [string](Get-ItemProperty -LiteralPath $ProductKey -ErrorAction SilentlyContinue).'(default)'
+  if (-not $dir) { $dir = Join-Path $env:LOCALAPPDATA "Zeto" }
+  return Join-Path $dir "zeto.exe"
+}
+
+# The silent installer force-closes a running Zeto without asking, so never let it.
+function Assert-ZetoNotRunning {
+  $target = Get-ZetoTargetExe
+  foreach ($process in @(Get-Process -Name "zeto" -ErrorAction SilentlyContinue)) {
+    # The zeto command-line tool shares the name, so compare paths. A path that cannot be
+    # read (an elevated app, for example) counts as running.
+    if (-not $process.Path -or $process.Path -ieq $target) {
+      throw "Zeto is running, and installing now would force it closed. Save your work, quit Zeto, then run the install command again. Nothing was changed."
+    }
+  }
+}
+
+# What Windows records about the installation, or nothing if there is none.
+function Get-ZetoInstall {
+  $entry = Get-ItemProperty -LiteralPath $UninstallKey -ErrorAction SilentlyContinue
+  $dir = ([string]$entry.InstallLocation).Trim('"')
+  if (-not $dir) { return $null }
+  $binary = [string]$entry.MainBinaryName
+  if (-not $binary) { $binary = "zeto.exe" }
+  $exe = Join-Path $dir $binary
+  if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { return $null }
+  return [pscustomobject]@{ Exe = $exe; Version = [string]$entry.DisplayVersion }
+}
+
 Show-ZetoLogoBanner
+
+if ($Interactive -and $Silent) {
+  throw "-Interactive and -Silent cannot be used together."
+}
 
 $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x64" }
 if ($arch -ne "x64") {
@@ -131,44 +263,62 @@ if (-not $winEntry -or -not $winEntry.url) {
 
 $downloadUrl = $winEntry.url
 $fileName = [System.IO.Path]::GetFileName(([System.Uri]$downloadUrl).AbsolutePath)
+
+if ($DryRun) {
+  Show-ZetoBanner "Dry run OK - would download $fileName ($ver) from $downloadUrl"
+  return
+}
+
+# The installer window asks before closing a running Zeto; the silent installer does not.
+if (-not $Interactive) { Assert-ZetoNotRunning }
+
 $tmpDir = Join-Path $env:TEMP "zeto-install-$ver"
 New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
 $destExe = Join-Path $tmpDir $fileName
 
-if ($DryRun) {
-  Show-ZetoBanner "Dry run OK — would download $fileName ($ver) from $downloadUrl"
-  exit 0
-}
-
 Show-ZetoBanner "Downloading Zeto v$ver ($fileName)..."
-Invoke-WebRequest -Uri $downloadUrl -OutFile $destExe -UseBasicParsing -TimeoutSec 180
-
-# Verify SHA-256 against SHA256SUMS when available
 try {
-  $sumsText = (Invoke-WebRequest -Uri "$baseUrl/SHA256SUMS" -UseBasicParsing -TimeoutSec 20).Content
-  $expectedLine = ($sumsText -split "`r?`n") | Where-Object { $_ -match ("\s+" + [regex]::Escape($fileName) + "$") } | Select-Object -First 1
-  if ($expectedLine) {
-    $expectedHash = ($expectedLine.Trim() -split "\s+")[0].ToUpper()
-    $actualHash = (Get-FileHash $destExe -Algorithm SHA256).Hash.ToUpper()
-    if ($actualHash -ne $expectedHash) {
-      Remove-Item $destExe -Force -ErrorAction SilentlyContinue
-      throw "SHA-256 mismatch for $fileName! Expected $expectedHash, got $actualHash."
-    }
-    Show-ZetoBanner "Checksum verified ($($actualHash.Substring(0, 12))...)"
-  }
+  Invoke-WebRequest -Uri $downloadUrl -OutFile $destExe -UseBasicParsing -TimeoutSec 180
+  Assert-ZetoChecksum -Path $destExe -FileName $fileName -SumsUrl "$baseUrl/SHA256SUMS"
+  Assert-ZetoSignature -Path $destExe -FileName $fileName
+  # Zeto may have been opened while the download ran.
+  if (-not $Interactive) { Assert-ZetoNotRunning }
 } catch {
-  if ($_.Exception.Message -match "SHA-256 mismatch") { throw }
-  Write-Warning "Could not fetch SHA256SUMS; proceeding with downloaded installer."
+  Remove-Item -LiteralPath $destExe -Force -ErrorAction SilentlyContinue
+  throw
 }
 
-Show-ZetoBanner "Launching Zeto v$ver installer..."
-if ($Silent) {
-  $proc = Start-Process -FilePath $destExe -ArgumentList "/S" -Wait -PassThru
-  if ($proc.ExitCode -ne 0) {
-    throw "Installer exited with code $($proc.ExitCode)."
-  }
-  Show-ZetoBanner "Zeto v$ver installed!"
-} else {
-  Start-Process -FilePath $destExe | Out-Null
+$blockedHint = "Smart App Control or antivirus software may be blocking unsigned apps."
+if ($Interactive) {
+  try { Start-Process -FilePath $destExe | Out-Null }
+  catch { throw "Windows would not run the installer: $($_.Exception.Message) $blockedHint" }
   Show-ZetoBanner "Installer launched. Follow the prompt to finish installing Zeto v$ver."
+  return
+}
+
+Show-ZetoBanner "Installing Zeto v$ver..."
+try { $proc = Start-Process -FilePath $destExe -ArgumentList "/S" -Wait -PassThru }
+catch { throw "Windows would not run the installer: $($_.Exception.Message) $blockedHint" }
+if ($proc.ExitCode -ne 0) {
+  throw "The installer failed with exit code $($proc.ExitCode), so Zeto is not properly installed. Run this script as a file with -Interactive to see why."
+}
+
+$installed = Get-ZetoInstall
+if (-not $installed) {
+  throw "The installer finished, but Zeto could not be found afterwards. Run this script as a file with -Interactive to see why."
+}
+if ($installed.Version -ne ([string]$ver).TrimStart("v")) {
+  throw "The installer finished, but Windows reports Zeto version '$($installed.Version)' instead of $ver."
+}
+Show-ZetoBanner "Zeto v$ver is installed."
+if ($Silent) { return }
+# Opened from here, Zeto and its agent tools would inherit administrator rights.
+if ($Elevated) {
+  Write-Host "  Zeto is installed. Open it from the Start menu; it was not opened here because this PowerShell runs as administrator."
+  return
+}
+
+try { Start-Process -FilePath $installed.Exe | Out-Null }
+catch { throw "Zeto v$ver is installed but could not be opened: $($_.Exception.Message) The program is $($installed.Exe). $blockedHint" }
+Show-ZetoBanner "Opening Zeto..."
 }

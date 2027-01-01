@@ -1,0 +1,467 @@
+name: Build, Sign & Release Zeto (Windows, macOS, Linux)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      allow_unsigned:
+        description: "Allow unsigned dry-run build (never use for public releases)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  build-zeto:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+            args: "--target x86_64-pc-windows-msvc"
+            artifact_name: zeto-windows-x64
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+            args: "--target aarch64-apple-darwin"
+            artifact_name: zeto-macos-arm64
+          - platform: macos-latest
+            target: x86_64-apple-darwin
+            args: "--target x86_64-apple-darwin"
+            artifact_name: zeto-macos-x64
+          - platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            args: "--target x86_64-unknown-linux-gnu"
+            artifact_name: zeto-linux-x64
+
+    runs-on: ${{ matrix.platform }}
+
+    env:
+      ALLOW_UNSIGNED: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_unsigned == true && 'true' || 'false' }}
+      HAS_AZURE_SIGNING: ${{ secrets.AZURE_TENANT_ID != '' && 'true' || 'false' }}
+      HAS_APPLE_SIGNING: ${{ secrets.APPLE_CERTIFICATE != '' && 'true' || 'false' }}
+      HAS_APPLE_NOTARY: ${{ secrets.APPLE_API_KEY_B64 != '' && 'true' || 'false' }}
+      HAS_UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && 'true' || 'false' }}
+      HAS_GPG_KEY: ${{ secrets.GPG_PRIVATE_KEY != '' && 'true' || 'false' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Validate release signing prerequisites
+        shell: bash
+        env:
+          ZETO_UPDATER_PUBKEY_OVERRIDE: ${{ vars.ZETO_UPDATER_PUBKEY || secrets.ZETO_UPDATER_PUBKEY }}
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT_NAME: ${{ vars.AZURE_SIGNING_ACCOUNT_NAME }}
+          AZURE_CERT_PROFILE_NAME: ${{ vars.AZURE_CERT_PROFILE_NAME }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, sys
+          with open("src-tauri/tauri.conf.json", "r", encoding="utf-8") as f:
+              conf = json.load(f)
+          conf_pub = (conf.get("plugins", {}).get("updater", {}).get("pubkey") or "").strip()
+          override_pub = (os.environ.get("ZETO_UPDATER_PUBKEY_OVERRIDE") or "").strip()
+          eff_pub = override_pub or conf_pub
+          if not eff_pub:
+              sys.exit("ERROR: plugins.updater.pubkey is empty.")
+          decoded = base64.b64decode(eff_pub).decode("utf-8")
+          lines = [ln.strip() for ln in decoded.splitlines() if ln.strip()]
+          if len(lines) < 2 or not lines[0].startswith("untrusted comment:"):
+              sys.exit("ERROR: updater pubkey is not valid Minisign format.")
+          raw = base64.b64decode(lines[1])
+          if len(raw) != 42 or raw[:2] != b"Ed":
+              sys.exit("ERROR: updater pubkey payload must be 42-byte Ed25519 key.")
+          key_id = raw[2:10][::-1].hex().upper()
+          if override_pub and conf_pub and override_pub != conf_pub:
+              sys.exit("ERROR: ZETO_UPDATER_PUBKEY override differs from src-tauri/tauri.conf.json.")
+          print(f"Verified updater public key ID: {key_id}")
+          PY
+
+          if [ "$ALLOW_UNSIGNED" != "true" ]; then
+            if [ "$HAS_UPDATER_KEY" != "true" ]; then
+              echo "ERROR: TAURI_SIGNING_PRIVATE_KEY is required for release builds."
+              exit 1
+            fi
+            if [ "${{ matrix.platform }}" = "windows-latest" ]; then
+              if [ "$HAS_AZURE_SIGNING" != "true" ] || [ -z "$AZURE_SIGNING_ENDPOINT" ] || [ -z "$AZURE_SIGNING_ACCOUNT_NAME" ] || [ -z "$AZURE_CERT_PROFILE_NAME" ]; then
+                echo "ERROR: Windows Azure Artifact Signing secrets/variables are required for release builds."
+                exit 1
+              fi
+            fi
+            if [ "${{ matrix.platform }}" = "macos-latest" ]; then
+              if [ "$HAS_APPLE_SIGNING" != "true" ] || [ "$HAS_APPLE_NOTARY" != "true" ] || [ -z "$APPLE_SIGNING_IDENTITY" ] || [ -z "$APPLE_API_KEY" ] || [ -z "$APPLE_API_ISSUER" ]; then
+                echo "ERROR: macOS Developer ID signing and notarization secrets are required for release builds."
+                exit 1
+              fi
+            fi
+            if [ "${{ matrix.platform }}" = "ubuntu-22.04" ] && [ "$HAS_GPG_KEY" != "true" ]; then
+              echo "ERROR: GPG_PRIVATE_KEY is required for signed Linux release builds."
+              exit 1
+            fi
+          fi
+
+      - name: Install Linux WebKitGTK & bundling dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libxdo-dev \
+            libssl-dev \
+            pkg-config \
+            rpm \
+            gnupg
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Typecheck & build frontend
+        run: npm run build
+
+      - name: Verify no oversized JS chunks (> 500 kB)
+        shell: bash
+        run: |
+          OVERSIZED=$(find dist/assets -name '*.js' -size +500k 2>/dev/null || true)
+          if [ -n "$OVERSIZED" ]; then
+            echo "ERROR: JS chunk exceeds 500 kB:"
+            echo "$OVERSIZED"
+            exit 1
+          fi
+
+      - name: Run Rust unit tests
+        working-directory: src-tauri
+        run: cargo test --locked --lib
+
+      - name: Prepare macOS App Store Connect API key
+        if: matrix.platform == 'macos-latest' && env.HAS_APPLE_NOTARY == 'true'
+        env:
+          APPLE_API_KEY_B64: ${{ secrets.APPLE_API_KEY_B64 }}
+        shell: bash
+        run: |
+          KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          echo "$APPLE_API_KEY_B64" | base64 --decode > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          echo "APPLE_API_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Authenticate Azure Artifact Signing (Windows)
+        if: matrix.platform == 'windows-latest' && env.HAS_AZURE_SIGNING == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Configure Windows pre-.sig Authenticode signing
+        if: matrix.platform == 'windows-latest' && env.HAS_AZURE_SIGNING == 'true'
+        shell: pwsh
+        env:
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT_NAME: ${{ vars.AZURE_SIGNING_ACCOUNT_NAME }}
+          AZURE_CERT_PROFILE_NAME: ${{ vars.AZURE_CERT_PROFILE_NAME }}
+        run: |
+          cargo install trusted-signing-cli --locked
+          $overlay = @{
+            bundle = @{
+              windows = @{
+                signCommand = @{
+                  cmd = "trusted-signing-cli"
+                  args = @(
+                    "-e", $env:AZURE_SIGNING_ENDPOINT,
+                    "-a", $env:AZURE_SIGNING_ACCOUNT_NAME,
+                    "-c", $env:AZURE_CERT_PROFILE_NAME,
+                    "-d", "Zeto by ZetBros",
+                    "-du", "https://zetbros.com",
+                    "-t", "http://timestamp.acs.microsoft.com",
+                    "%1"
+                  )
+                }
+              }
+            }
+          }
+          $cfgPath = Join-Path $env:RUNNER_TEMP "tauri.windows-signing.conf.json"
+          $overlay | ConvertTo-Json -Depth 8 | Set-Content -Path $cfgPath -Encoding UTF8
+          "TAURI_BUILD_ARGS=${{ matrix.args }} --config $cfgPath" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding UTF8
+
+      - name: Set default Tauri build args
+        if: matrix.platform != 'windows-latest' || env.HAS_AZURE_SIGNING != 'true'
+        shell: bash
+        run: |
+          echo "TAURI_BUILD_ARGS=${{ matrix.args }}" >> "$GITHUB_ENV"
+
+      - name: Build Tauri bundles & updater artifacts
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          ZETO_UPDATER_PUBKEY: ${{ vars.ZETO_UPDATER_PUBKEY || secrets.ZETO_UPDATER_PUBKEY }}
+          ZETO_UPDATER_ENDPOINT: ${{ vars.ZETO_UPDATER_ENDPOINT || 'https://github.com/zetbros/zeto/releases/latest/download/latest.json' }}
+          ZETO_CRASH_REPORT_ENDPOINT: ${{ vars.ZETO_CRASH_REPORT_ENDPOINT }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        with:
+          args: ${{ env.TAURI_BUILD_ARGS }}
+          tagName: v__VERSION__
+          releaseName: "Zeto v__VERSION__"
+          releaseBody: "Cross-platform desktop installers for Windows (NSIS/MSI), macOS (Apple Silicon & Intel DMG), and Linux (AppImage/DEB/RPM). Verify downloads using SHA256SUMS and SHA256SUMS.asc."
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true
+
+      - name: Clean up macOS App Store Connect API key
+        if: always() && matrix.platform == 'macos-latest'
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
+
+      - name: Build, sign & stage the standalone CLI (Windows)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        env:
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT_NAME: ${{ vars.AZURE_SIGNING_ACCOUNT_NAME }}
+          AZURE_CERT_PROFILE_NAME: ${{ vars.AZURE_CERT_PROFILE_NAME }}
+        run: |
+          cargo build --release --locked --manifest-path zeto-cli/Cargo.toml --target ${{ matrix.target }}
+          if ($LASTEXITCODE -ne 0) { throw "zeto-cli build failed." }
+          $dir = "src-tauri\target\${{ matrix.target }}\release\bundle\cli"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $cli = Join-Path $dir "zeto-cli-windows-x64.exe"
+          Copy-Item "zeto-cli\target\${{ matrix.target }}\release\zeto.exe" $cli
+          if ($env:HAS_AZURE_SIGNING -eq "true") {
+            trusted-signing-cli -e $env:AZURE_SIGNING_ENDPOINT -a $env:AZURE_SIGNING_ACCOUNT_NAME -c $env:AZURE_CERT_PROFILE_NAME -d "Zeto CLI by ZetBros" -du "https://zetbros.com" -t "http://timestamp.acs.microsoft.com" $cli
+            if ($LASTEXITCODE -ne 0) { throw "Signing the standalone CLI failed." }
+          }
+
+      - name: Verify Windows Authenticode signatures & timestamps
+        if: matrix.platform == 'windows-latest' && env.HAS_AZURE_SIGNING == 'true'
+        shell: pwsh
+        run: |
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter "signtool.exe" -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match "x64\\signtool\.exe$" } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $signtool) { throw "signtool.exe not found on runner." }
+          $targets = @(
+            "src-tauri\target\${{ matrix.target }}\release\zeto.exe"
+          ) + (Get-ChildItem "src-tauri\target\${{ matrix.target }}\release\bundle" -Recurse -Include *.exe,*.msi | Select-Object -ExpandProperty FullName)
+          if (-not (Test-Path "src-tauri\target\${{ matrix.target }}\release\bundle\cli\zeto-cli-windows-x64.exe")) { throw "Standalone CLI is missing." }
+          if ($targets.Count -lt 4) { throw "Expected zeto.exe, NSIS .exe, MSI .msi, and standalone CLI artifacts." }
+          foreach ($f in $targets) {
+            Write-Host "Verifying $f"
+            & $signtool verify /pa /all /v /tw "$f"
+            if ($LASTEXITCODE -ne 0) { throw "Authenticode verification failed for $f" }
+          }
+
+      - name: Verify macOS Developer ID signature, notarization & Gatekeeper
+        if: matrix.platform == 'macos-latest' && env.HAS_APPLE_SIGNING == 'true'
+        shell: bash
+        run: |
+          BUNDLE_DIR="src-tauri/target/${{ matrix.target }}/release/bundle"
+          DMG=$(find "$BUNDLE_DIR/dmg" -maxdepth 1 -name '*.dmg' | head -n 1)
+          APP_SRC=$(find "$BUNDLE_DIR/macos" -maxdepth 1 -name '*.app' -type d | head -n 1)
+          [ -n "$DMG" ] || { echo "ERROR: Missing DMG bundle"; exit 1; }
+          xcrun stapler validate "$DMG"
+          spctl --assess --type open --context context:primary-signature -vv "$DMG"
+          if [ -n "$APP_SRC" ]; then
+            codesign --verify --deep --strict --verbose=2 "$APP_SRC"
+            xcrun stapler validate "$APP_SRC"
+            spctl --assess --type execute -vv "$APP_SRC"
+          fi
+
+      # Both macOS builds emit "Zeto.app.tar.gz"; name them like the release assets so
+      # the flat release directory has no collision.
+      - name: Give macOS updater archives per-architecture names
+        if: matrix.platform == 'macos-latest'
+        shell: bash
+        run: |
+          ARCH="${{ matrix.target == 'aarch64-apple-darwin' && 'aarch64' || 'x64' }}"
+          cd "src-tauri/target/${{ matrix.target }}/release/bundle/macos"
+          for f in *.app.tar.gz *.app.tar.gz.sig; do
+            [ -f "$f" ] || continue
+            case "$f" in *"_${ARCH}".app.tar.gz*) continue ;; esac
+            mv "$f" "${f%%.app.tar.gz*}_${ARCH}.app.tar.gz${f#*.app.tar.gz}"
+          done
+
+      - name: Generate flat SHA256SUMS and sign Linux packages
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ matrix.platform == 'ubuntu-22.04' && secrets.GPG_PRIVATE_KEY || '' }}
+          GPG_PASSPHRASE: ${{ matrix.platform == 'ubuntu-22.04' && secrets.GPG_PASSPHRASE || '' }}
+        run: |
+          BUNDLE_DIR="src-tauri/target/${{ matrix.target }}/release/bundle"
+          SUMS_FILE="$BUNDLE_DIR/SHA256SUMS-${{ matrix.artifact_name }}.txt"
+          rm -f "$SUMS_FILE"
+          SEEN_FILE="$RUNNER_TEMP/seen-${{ matrix.artifact_name }}.txt"
+          rm -f "$SEEN_FILE"
+
+          if [ "${{ matrix.platform }}" = "ubuntu-22.04" ] && [ -n "$GPG_PRIVATE_KEY" ]; then
+            echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+            find "$BUNDLE_DIR" -maxdepth 2 -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) | sort | while read -r f; do
+              echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign --output "$f.asc" "$f"
+              gpg --verify "$f.asc" "$f"
+            done
+          fi
+
+          find "$BUNDLE_DIR" -maxdepth 2 -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.tar.gz' -o -name '*.sig' -o -name '*.asc' \) | sort | while read -r f; do
+            BASE="$(basename "$f")"
+            if grep -Fxq "$BASE" "$SEEN_FILE" 2>/dev/null; then
+              echo "ERROR: Duplicate artifact filename: $BASE"
+              exit 1
+            fi
+            echo "$BASE" >> "$SEEN_FILE"
+            if command -v sha256sum >/dev/null 2>&1; then
+              HASH="$(sha256sum "$f" | awk '{print $1}')"
+            else
+              HASH="$(shasum -a 256 "$f" | awk '{print $1}')"
+            fi
+            echo "$HASH  $BASE" >> "$SUMS_FILE"
+          done
+
+      - name: Upload bundle artifacts & checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: |
+            src-tauri/target/*/release/bundle/cli/*.exe
+            src-tauri/target/*/release/bundle/nsis/*.exe
+            src-tauri/target/*/release/bundle/nsis/*.exe.sig
+            src-tauri/target/*/release/bundle/msi/*.msi
+            src-tauri/target/*/release/bundle/msi/*.msi.sig
+            src-tauri/target/*/release/bundle/dmg/*.dmg
+            src-tauri/target/*/release/bundle/macos/*.tar.gz
+            src-tauri/target/*/release/bundle/macos/*.tar.gz.sig
+            src-tauri/target/*/release/bundle/appimage/*.AppImage
+            src-tauri/target/*/release/bundle/appimage/*.AppImage.sig
+            src-tauri/target/*/release/bundle/appimage/*.asc
+            src-tauri/target/*/release/bundle/deb/*.deb
+            src-tauri/target/*/release/bundle/deb/*.asc
+            src-tauri/target/*/release/bundle/rpm/*.rpm
+            src-tauri/target/*/release/bundle/rpm/*.asc
+            src-tauri/target/*/release/bundle/SHA256SUMS-*.txt
+          if-no-files-found: error
+
+  finalize-release:
+    needs: build-zeto
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    env:
+      ALLOW_UNSIGNED: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_unsigned == true && 'true' || 'false' }}
+      HAS_UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && 'true' || 'false' }}
+      HAS_GPG_KEY: ${{ secrets.GPG_PRIVATE_KEY != '' && 'true' || 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-artifacts
+
+      - name: Flatten, check completeness, verify & sign SHA256SUMS
+        shell: bash
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          mkdir -p flat-release
+          find downloaded-artifacts -type f ! -name 'SHA256SUMS-*.txt' | sort | while read -r f; do
+            BASE="$(basename "$f")"
+            if [ -e "flat-release/$BASE" ]; then
+              echo "ERROR: Duplicate release filename detected: $BASE"
+              exit 1
+            fi
+            cp "$f" "flat-release/$BASE"
+          done
+
+          # Require all expected package formats across Windows, macOS (arm64 + x64), and Linux.
+          for pat in 'zeto-cli-windows-x64.exe' '*-setup.exe' '*.msi' '*aarch64*.dmg' '*x64*.dmg' '*aarch64*.app.tar.gz' '*x64*.app.tar.gz' '*.AppImage' '*.deb' '*.rpm'; do
+            if ! find flat-release -maxdepth 1 -name "$pat" | grep -q .; then
+              echo "ERROR: Missing expected release package matching $pat"
+              exit 1
+            fi
+          done
+
+          if [ "$HAS_UPDATER_KEY" = "true" ] || [ "$ALLOW_UNSIGNED" != "true" ]; then
+            for pat in '*-setup.exe.sig' '*.msi.sig' '*aarch64*.app.tar.gz.sig' '*x64*.app.tar.gz.sig' '*.AppImage.sig'; do
+              if ! find flat-release -maxdepth 1 -name "$pat" | grep -q .; then
+                echo "ERROR: Missing updater signature matching $pat"
+                exit 1
+              fi
+            done
+            # Every signature must verify against its artifact with the checked-in key.
+            node packaging/release/verify-updater-signatures.mjs src-tauri/tauri.conf.json flat-release
+          fi
+
+          (
+            cd flat-release
+            find . -maxdepth 1 -type f ! -name 'SHA256SUMS*' ! -name 'zeto-release-key.asc' -printf '%f\n' | sort | xargs -r sha256sum > SHA256SUMS
+            sha256sum -c SHA256SUMS
+          )
+
+          if [ -n "$GPG_PRIVATE_KEY" ]; then
+            echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+            echo "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign --output flat-release/SHA256SUMS.asc flat-release/SHA256SUMS
+            gpg --verify flat-release/SHA256SUMS.asc flat-release/SHA256SUMS
+            gpg --armor --export > flat-release/zeto-release-key.asc
+          elif [ "$ALLOW_UNSIGNED" != "true" ]; then
+            echo "ERROR: GPG_PRIVATE_KEY is required to sign SHA256SUMS."
+            exit 1
+          fi
+
+          {
+            echo "## Zeto Release Verification Summary"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Status: Draft (awaiting clean-machine smoke tests before publishing)"
+            echo ""
+            echo "### Final Flat Assets & SHA-256"
+            echo '```'
+            cat flat-release/SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attach SHA256SUMS and signatures to draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          FILES=(flat-release/SHA256SUMS flat-release/zeto-cli-windows-x64.exe)
+          [ -f flat-release/SHA256SUMS.asc ] && FILES+=(flat-release/SHA256SUMS.asc)
+          [ -f flat-release/zeto-release-key.asc ] && FILES+=(flat-release/zeto-release-key.asc)
+          for asc in flat-release/*.asc; do
+            [ -f "$asc" ] && [[ "$asc" != *SHA256SUMS.asc ]] && [[ "$asc" != *zeto-release-key.asc ]] && FILES+=("$asc")
+          done
+          gh release upload "$TAG" "${FILES[@]}" --clobber

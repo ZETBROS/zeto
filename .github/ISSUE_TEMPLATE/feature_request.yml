@@ -1,35 +1,51 @@
-name: Feature Request
-description: Suggest a capability, connector, skill, or UX improvement for Zeto
+name: Feature request
+description: Suggest a new capability or an improvement.
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
-  - type: dropdown
-    id: area
+  - type: markdown
     attributes:
-      label: Area
-      options:
-        - Personal Assistant / Voice / Call Mode
-        - Built-in Web Search / Browser Automation
-        - My Org / WGO / Workboard
-        - Automations / Workflows / Hooks
-        - MCP Pool / Plugins / Skills
-        - Local-First / Shadow Vault
-        - Models / Providers
-        - Installer / zeto-cli / Cross-Platform
-        - Other
-    validations:
-      required: true
+      value: |
+        Search existing issues first. Many capabilities can be a [skill or an MCP server](https://github.com/ZETBROS/zeto/blob/main/CONTRIBUTING.md#skill-built-in-tool-or-mcp-server) instead of a built-in feature.
   - type: textarea
     id: problem
     attributes:
       label: Problem or use case
-      description: What are you trying to accomplish?
+      description: What are you trying to do that you cannot do today?
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: Proposed solution
-      description: Describe how you'd like it to work in Zeto.
+      description: How should it work?
     validations:
-      required: false
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Chat, assistant, voice or call mode
+        - Web search or browser control
+        - Computer use
+        - My Org, WGO or Workboard
+        - Automations, workflows or hooks
+        - MCP, plugins or skills
+        - Shadow Vault, files or terminal
+        - Models and providers
+        - Messaging connectors or mobile
+        - Installer, updater or zeto-cli
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to implement this

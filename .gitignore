@@ -1,16 +1,82 @@
-# Local release staging folders (uploaded directly to GitHub Releases)
-release-*/
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Frontend build outputs
+dist/
+dist-ssr/
+*.local
+
+# Rust / Tauri build outputs
+target/
+src-tauri/target/
+src-tauri/gen/schemas/
+*.pdb
+
+# Temporary & runtime scratch files
+tmp/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local databases, vaults, snapshots & crash dumps
+*.redb
+*.redb-wal
+*.db
+*.sqlite
+*.sqlite3
+.vault.key
+snapshots/
+crashes/
+artifacts/
+
+# Secrets, certificates, signing keys & env files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.p8
+*.cer
+*.crt
+*.jks
+*.keystore
+*.asc
+*.sig
+tauri.signing*
+
+# Bundled installer outputs
 *.exe
 *.msi
 *.dmg
 *.AppImage
 *.deb
 *.rpm
-*.sig
-*.asc
-SHA256SUMS
-latest.json
+*.dll
+*.tar.gz
+*.zip
+!src-tauri/icons/**
 
-# OS noise
+# Machine-local Windows MinGW shims & toolchain DLLs (do not commit binaries)
+src-tauri/tools/
+
+# Local agent worktrees and settings
+.claude/
+
+# OS & editor files
 .DS_Store
 Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local-only extra skills kept outside core harness bundle (optional — keep README tracked)
+# local-skills/

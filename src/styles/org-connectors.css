@@ -1,0 +1,263 @@
+/* My Org separated tab panes & hierarchical connector access */
+
+.zbOrgTabBarWrap {
+  padding: 0 18px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.zbOrgTabBar {
+  border-bottom: 0;
+}
+
+.zbOrgTabPane {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.zbOrgTabCard {
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.zbOrgConnCard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.zbOrgRuleDoc {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.zbOrgRuleDocTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.zbOrgRuleSectionTitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.01em;
+}
+
+.zbOrgRuleSubTitle {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.zbOrgRuleList {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.zbOrgRuleItem {
+  color: var(--ink-secondary);
+}
+
+.zbOrgRuleItem strong {
+  color: var(--ink);
+}
+
+.zbOrgRulePara {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.zbOrgRuleCode {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+
+.zbOrgConnHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.zbOrgConnPoolGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 9px;
+}
+
+.zbOrgConnPoolItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-surface-2);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.zbOrgConnPoolItem:hover:not(:disabled) {
+  border-color: var(--border-accent);
+  background: var(--bg-surface-hover);
+}
+
+.zbOrgConnPoolItem--active {
+  border-color: var(--border-accent);
+  background: var(--accent-soft);
+}
+
+.zbOrgConnPoolMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.zbOrgConnPoolName {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zbOrgConnPoolSub {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.zbOrgConnTreeList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zbOrgConnRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-surface-2);
+  flex-wrap: wrap;
+}
+
+.zbOrgConnRowInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.zbOrgConnPills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.zbOrgConnPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+}
+
+.zbOrgConnPill:hover:not(:disabled) {
+  border-color: var(--border-accent);
+  color: var(--ink);
+}
+
+.zbOrgConnPill--granted {
+  border-color: var(--border-accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.zbOrgConnPill--readonly {
+  cursor: default;
+}
+
+.zbOrgConnEmpty {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+  padding: 6px 0;
+}
+
+.zbOrgEditorConnsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zbOrgAccessCount {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.zbOrgAccessTag {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  opacity: 0.85;
+}

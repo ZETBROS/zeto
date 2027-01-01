@@ -1,0 +1,24 @@
+{
+  "bundle": {
+    "windows": {
+      "signCommand": {
+        "cmd": "trusted-signing-cli",
+        "args": [
+          "-e",
+          "REPLACE_WITH_AZURE_SIGNING_ENDPOINT",
+          "-a",
+          "REPLACE_WITH_AZURE_SIGNING_ACCOUNT_NAME",
+          "-c",
+          "REPLACE_WITH_AZURE_CERT_PROFILE_NAME",
+          "-d",
+          "Zeto by ZetBros",
+          "-du",
+          "https://zetbros.com",
+          "-t",
+          "http://timestamp.acs.microsoft.com",
+          "%1"
+        ]
+      }
+    }
+  }
+}

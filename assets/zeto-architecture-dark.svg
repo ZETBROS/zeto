@@ -76,7 +76,7 @@
   <rect x="734" y="152" width="178" height="36" rx="8" fill="#162640" stroke="#25426e"/>
   <text x="823" y="175" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">BYO Official Provider APIs</text>
   <rect x="734" y="198" width="178" height="36" rx="8" fill="#162640" stroke="#25426e"/>
-  <text x="823" y="221" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">ZetBros Cloud (PKCE)</text>
+  <text x="823" y="221" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">ZetBros Cloud (coming soon)</text>
   <rect x="734" y="244" width="178" height="28" rx="8" fill="#13253e" stroke="#3b82f6"/>
   <text x="823" y="262" text-anchor="middle" fill="#93c5fd" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="11" font-weight="600">8 Free Connectors + Mobile</text>
 </svg>

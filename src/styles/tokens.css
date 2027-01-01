@@ -1,0 +1,284 @@
+/* ZetBros Operator Harness — Dual Theme Design Tokens
+   Dark Mode: Deep Ocean-Slate Obsidian + Surgical ZetBros Cyan-Teal
+   Light Mode: Pure Crisp Reading Canvas + Warm Sage-Linen Sidebar + Deep ZetBros Teal */
+
+:root {
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+
+  --transition-fast: 45ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-med: 85ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ── DARK MODE: Neutral Matte Graphite + Surgical ZetBros Teal ─────────── */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #1c1c1e;
+  --bg-canvas-grad: #1c1c1e;
+  --bg-sidebar: #141416;
+  --bg-surface: #232326;
+  --bg-surface-2: #2b2b2f;
+  --bg-surface-hover: rgba(255, 255, 255, 0.07);
+  --bg-user-bubble: #2c2d32;
+  --bg-soft: rgba(34, 197, 212, 0.1);
+  --bg-input: #1a1a1d;
+  --bg-console: #121214;
+  --bg-console-header: #18181b;
+  --console-ink: #ececec;
+  --console-muted: #8b8b95;
+  --console-border: rgba(255, 255, 255, 0.08);
+  --console-cmd: #4fd6e3;
+  --console-ok: #46d994;
+  --console-info: #d0d0d8;
+  --console-warn: #f0b65b;
+  --console-err: #f47c84;
+  --console-prompt-bg: #17171a;
+  --bg-backdrop: rgba(8, 8, 10, 0.68);
+
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-accent: rgba(34, 197, 212, 0.42);
+
+  --ink: #ececec;
+  --ink-secondary: #b4b4bc;
+  --ink-muted: #82828c;
+  --ink-on-accent: #071417;
+  --ink-on-teal: #ffffff;
+
+  --accent: #22c5d4;
+  --accent-hover: #3ad7e6;
+  --accent-solid: #149dab;
+  --accent-solid-hover: #1ab1c0;
+  --accent-soft: rgba(34, 197, 212, 0.13);
+  --accent-glow: 0 0 0 1px rgba(34, 197, 212, 0.3);
+
+  --ok: #3dd68c;
+  --ok-soft: rgba(61, 214, 140, 0.13);
+  --warn: #f0b44c;
+  --warn-soft: rgba(240, 180, 76, 0.14);
+  --err: #f2747c;
+  --err-soft: rgba(242, 116, 124, 0.14);
+
+  --diff-add-bg: rgba(61, 214, 140, 0.11);
+  --diff-add-num: rgba(61, 214, 140, 0.18);
+  --diff-del-bg: rgba(242, 116, 124, 0.11);
+  --diff-del-num: rgba(242, 116, 124, 0.18);
+
+  --tri-org: #5b8def;
+  --tri-wgo: #2ec492;
+  --tri-workboard: #e6a23c;
+
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.26);
+  --shadow-float: 0 18px 44px rgba(0, 0, 0, 0.56);
+  --code-bg: rgba(255, 255, 255, 0.075);
+  --code-ink: #d4eff4;
+}
+
+/* ── LIGHT MODE: Crisp Paper × ZetBros Warm Sage-Linen ─────────────────── */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #ffffff;
+  --bg-canvas-grad: #ffffff;
+  --bg-sidebar: #f4f6f3;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f4f7f5;
+  --bg-surface-hover: rgba(16, 40, 44, 0.055);
+  --bg-user-bubble: #edf2f0;
+  --bg-soft: rgba(0, 104, 117, 0.07);
+  --bg-input: #ffffff;
+  --bg-console: #f8faf8;
+  --bg-console-header: #f1f4f1;
+  --console-ink: #122226;
+  --console-muted: #5a6d72;
+  --console-border: rgba(16, 40, 44, 0.09);
+  --console-cmd: #006875;
+  --console-ok: #157347;
+  --console-info: #2c4147;
+  --console-warn: #945912;
+  --console-err: #b93232;
+  --console-prompt-bg: #f1f4f1;
+  --bg-backdrop: rgba(12, 26, 30, 0.34);
+
+  --border: rgba(16, 40, 44, 0.085);
+  --border-strong: rgba(16, 40, 44, 0.15);
+  --border-accent: rgba(0, 104, 117, 0.38);
+
+  --ink: #122226;
+  --ink-secondary: #485b60;
+  --ink-muted: #708287;
+  --ink-on-accent: #ffffff;
+  --ink-on-teal: #ffffff;
+
+  --accent: #006875;
+  --accent-hover: #00515c;
+  --accent-solid: #006875;
+  --accent-solid-hover: #005460;
+  --accent-soft: rgba(0, 104, 117, 0.09);
+  --accent-glow: 0 0 0 1px rgba(0, 104, 117, 0.2);
+
+  --ok: #1b724b;
+  --ok-soft: rgba(27, 114, 75, 0.1);
+  --warn: #945912;
+  --warn-soft: rgba(148, 89, 18, 0.11);
+  --err: #b93232;
+  --err-soft: rgba(185, 50, 50, 0.1);
+
+  --diff-add-bg: rgba(27, 114, 75, 0.09);
+  --diff-add-num: rgba(27, 114, 75, 0.15);
+  --diff-del-bg: rgba(185, 50, 50, 0.08);
+  --diff-del-num: rgba(185, 50, 50, 0.14);
+
+  --tri-org: #2b5fc4;
+  --tri-wgo: #158460;
+  --tri-workboard: #b86f12;
+
+  --shadow-card: 0 2px 10px rgba(16, 40, 44, 0.05);
+  --shadow-float: 0 14px 36px rgba(16, 40, 44, 0.14);
+  --code-bg: rgba(16, 40, 44, 0.055);
+  --code-ink: #005460;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Disable CSS transitions for one paint frame during Dark/Light switches so every pane flips atomically */
+:root.zbThemeSwitching *,
+:root.zbThemeSwitching *::before,
+:root.zbThemeSwitching *::after {
+  transition: none !important;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button,
+input,
+textarea,
+select,
+pre,
+code,
+kbd,
+samp {
+  font-family: var(--font-body);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+strong,
+b {
+  font-weight: 500;
+}
+
+svg.lucide {
+  stroke-width: 1.6;
+}
+
+button:focus,
+a:focus,
+[tabindex]:focus {
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--border-accent);
+  outline-offset: 1px;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: 1.5px 5px;
+  border-radius: 5px;
+}
+
+/* Subtle thin scrollbars */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+/* Iconic Spinning ZetBros O Animation */
+@keyframes zbSpinO {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes zbPulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.84);
+  }
+}

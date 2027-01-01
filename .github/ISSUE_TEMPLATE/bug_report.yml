@@ -1,58 +1,25 @@
-name: Bug Report
-description: Report a bug, crash, or unexpected behavior in Zeto Desktop or zeto-cli
+name: Bug report
+description: Something in Zeto or zeto-cli is broken, crashes or behaves incorrectly.
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve **Zeto**! Please do **not** paste API keys, tokens, or private files here.
-        For security vulnerabilities, see [`SECURITY.md`](../../SECURITY.md) instead of opening a public issue.
-  - type: input
-    id: version
-    attributes:
-      label: Zeto Version
-      description: Found in Settings → Updates & Diagnostics (or `zeto version` for CLI).
-      placeholder: "e.g. 0.1.2"
-    validations:
-      required: true
-  - type: dropdown
-    id: platform
-    attributes:
-      label: Platform
-      options:
-        - Windows 11 (x64)
-        - Windows 10 (x64)
-        - macOS Apple Silicon (arm64)
-        - macOS Intel (x64)
-        - Linux (x64 — DEB)
-        - Linux (x64 — RPM)
-        - Linux (x64 — AppImage)
-        - zeto-cli
-    validations:
-      required: true
-  - type: dropdown
-    id: area
-    attributes:
-      label: Area
-      options:
-        - Personal Assistant / Voice / Call Mode
-        - Built-in Web Search / Browser Automation
-        - PC Computer Use Overlay
-        - My Org / WGO / Workboard
-        - Automations / Workflows / Hooks
-        - MCP Pool / Plugins / Skills
-        - Shadow Vault / Files / Terminal
-        - Models / API / Local / ZetBros Account
-        - Auto-Updater / Installer / zeto-cli
-        - UI / Themes / Other
-    validations:
-      required: true
+        Please search existing issues first, and check that the problem happens on the latest release.
+        Do **not** paste API keys, tokens or private files. Report security vulnerabilities
+        [privately](https://github.com/ZETBROS/zeto/security/advisories/new).
   - type: textarea
     id: description
     attributes:
       label: What happened?
-      description: Describe the issue clearly, including what you expected to happen.
+      description: Describe the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
     validations:
       required: true
   - type: textarea
@@ -64,12 +31,49 @@ body:
         2. Go to ...
         3. Click ...
     validations:
-      required: false
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Zeto version
+      description: Settings, Updates & Diagnostics (or `zeto version` for the CLI). For a source build, add the commit.
+      placeholder: "0.1.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows 11 (x64)
+        - Windows 10 (x64)
+        - macOS Apple Silicon (arm64)
+        - macOS Intel (x64)
+        - Linux (x64)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Chat, assistant, voice or call mode
+        - Web search or browser control
+        - Computer use
+        - My Org, WGO or Workboard
+        - Automations, workflows or hooks
+        - MCP, plugins or skills
+        - Shadow Vault, files or terminal
+        - Models and providers
+        - Messaging connectors or mobile
+        - Installer, updater or zeto-cli
+        - Other
+    validations:
+      required: true
   - type: textarea
     id: logs
     attributes:
-      label: Diagnostics or error text (sanitized)
-      description: Redact any API keys, emails, or personal file paths before posting.
+      label: Error text or diagnostics
+      description: Remove API keys, email addresses and home folder paths before posting.
       render: text
-    validations:
-      required: false

@@ -22,9 +22,30 @@ SOFTWARE.
 
 ---
 
-Third-Party Credentials Notice (consistent with Hermes Agent licensing):
-This license applies to the Zeto software distribution only. It does not grant
-permission to reuse, redistribute, or impersonate ZetBros signing keys, OAuth
-client IDs, hosted API endpoints, brand trademarks, or third-party service
-credentials. Independent forks or redistributions must supply their own
-credentials, signing keys, and service endpoints.
+Third-Party Credentials and Fork Notice
+
+The MIT License above covers the source code and documentation in this
+repository. The one exception is the skill folders, skills/ and local-skills/,
+which are licensed under the Apache License, Version 2.0; each folder holds the
+full text in its own LICENSE file.
+
+Forks are welcome. You may use, change, redistribute and sell this software on
+the terms of those licenses, and nothing in this notice adds a condition to
+them or takes a permission away.
+
+What the licenses cannot give you is what is not in this repository, or is not
+software: ZetBros' private signing keys and code signing certificates, its
+hosted services and accounts, and its registration with them. A build that you
+distribute needs your own:
+
+  - updater signing key and update feed. The checked-in configuration holds the
+    ZetBros public key and feed, so a build that leaves them in place offers its
+    users official ZetBros releases in place of yours;
+  - OAuth client ID and hosted services, if you offer account sign-in;
+  - code signing certificates, if you sign your builds.
+
+Please do not present a fork or a modified build as an official ZetBros build.
+The MIT License grants no rights to the ZetBros or Zeto names as trademarks, so
+use a name of your own for what you distribute.
+
+The "Forking" section of CONTRIBUTING.md lists the files to change.

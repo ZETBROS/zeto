@@ -1,0 +1,190 @@
+/* Theme-Matched Main-Window Notification Popups, Inline Compacting & Interleaved Thinking */
+
+.zbNotifyStack {
+  position: fixed;
+  top: 52px;
+  right: 16px;
+  z-index: 2200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(356px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.zbNotifyToast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
+  animation: zbNotifySlideIn 0.18s ease-out;
+}
+
+[data-theme="light"] .zbNotifyToast {
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+}
+
+.zbNotifyToast--ok {
+  border-left-color: var(--ok, #22c55e);
+}
+
+.zbNotifyToast--warn {
+  border-left-color: var(--warn, #f59e0b);
+}
+
+.zbNotifyToast--err {
+  border-left-color: var(--err, #ef4444);
+}
+
+.zbNotifyToast--info {
+  border-left-color: var(--accent);
+}
+
+.zbNotifyIcon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.zbNotifyIcon--ok {
+  color: var(--ok, #22c55e);
+}
+
+.zbNotifyIcon--warn {
+  color: var(--warn, #f59e0b);
+}
+
+.zbNotifyIcon--err {
+  color: var(--err, #ef4444);
+}
+
+.zbNotifyIcon--info {
+  color: var(--accent);
+}
+
+.zbNotifyBody {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.zbNotifyClose {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.zbNotifyClose:hover {
+  background: var(--bg-surface-2);
+  color: var(--ink);
+}
+
+@keyframes zbNotifySlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) translateX(0);
+  }
+}
+
+/* Inline Context Compacting Status inside Chat Window */
+.zbCtxCompactingPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.zbCtxCompactNotice {
+  font-size: 12px;
+  color: var(--ink-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  align-self: flex-start;
+}
+
+.zbCtxCompactNotice--err {
+  color: var(--err, #ef4444);
+  border-color: color-mix(in srgb, var(--err, #ef4444) 38%, transparent);
+  background: var(--err-soft, rgba(239, 68, 68, 0.1));
+}
+
+/* Interleaved Thinking / Thoughts inside Working & Worked */
+.zbInlineThoughtBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zbInlineThoughtToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 2px 6px 2px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.zbInlineThoughtToggle:hover {
+  background: var(--bg-surface-2);
+  color: var(--ink);
+}
+
+.zbInlineThoughtBody {
+  margin-left: 10px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--border-strong);
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--ink-secondary, var(--ink-muted));
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.zbTraceToggle--running {
+  color: var(--ink);
+}
+
+.zbTraceRunningName {
+  color: var(--accent);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 420px;
+}

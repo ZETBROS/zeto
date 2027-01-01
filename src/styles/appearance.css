@@ -1,0 +1,574 @@
+/* Fantasy Wallpaper Themes, Frosted Glass Surfaces & Live Scene Effects */
+
+:root {
+  --zb-wp-dim: 0.28;
+  --zb-wp-blur: 0px;
+}
+
+/* Keep main application chrome layered cleanly above the live wallpaper backdrop */
+.zbAppFrame {
+  position: relative;
+}
+
+.zbAppFrame > *:not(.zbWallpaperBackdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+/* When a fantasy wallpaper is active, adapt main surfaces to crisp frosted glass */
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbAppFrame,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbShell,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbMiddlePane,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbOrgRoot {
+  background: transparent;
+}
+
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbLeftPane,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbRightPane,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbPaPane,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbWindowBar {
+  background: var(--zb-panel-glass, var(--bg-sidebar));
+  backdrop-filter: blur(calc(var(--zb-wp-blur, 0px) + 22px)) saturate(1.24);
+  -webkit-backdrop-filter: blur(calc(var(--zb-wp-blur, 0px) + 22px)) saturate(1.24);
+}
+
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbRightPane {
+  contain: none;
+}
+
+/* Remove stacked solid/double-blurred fills inside left & right panels so the continuous blurred wallpaper flows evenly */
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbLeftHeader,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbLeftFooter,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbRightHeader,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbTabBar,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbTabBody,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbNewTabPage,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbChangesTab,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbChangesToolbar,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbChangesFileHeader,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbChangesTreePane,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbFsPane,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbCodeEditorArea,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbBrowserFullPane,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbBrowserBar,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbCanvasPane,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbCanvasToolbar,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbCanvasEditor,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbSubAgentHeader,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbPsToolbar {
+  background: transparent;
+}
+
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbPsFullPane {
+  background: var(--zb-console-glass, var(--bg-console));
+}
+
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbDiffScrollV2,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbDiffScrollV2 {
+  background: var(--zb-diff-glass, var(--bg-canvas));
+}
+
+/* Keep all floating boxes, popovers, menus, tooltips, and modals fully opaque in wallpaper mode so underlying letters never bleed through */
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbSelectMenu,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbProfilePopover,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbUpdateModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbContextMenu,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbProjectPopover,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbNoModelPopover,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbSlashMenu,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbContextMeterTooltip,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbAlertToast,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbTaskPopup,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbOrgPopup,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbSettingsModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbProjectModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbChatSettingsModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbImportModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbEditGroupieModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbConfirmDeleteModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbAssistantSettingsModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbCallSummaryModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbFlowModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbKbModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] .zbConnectorModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] select,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="dark"] select option {
+  background: linear-gradient(var(--bg-surface), var(--bg-surface)), #0b0f17;
+  background-color: #131c2c;
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbSelectMenu,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbProfilePopover,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbUpdateModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbContextMenu,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbProjectPopover,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbNoModelPopover,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbSlashMenu,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbContextMeterTooltip,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbAlertToast,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbTaskPopup,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbOrgPopup,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbSettingsModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbProjectModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbChatSettingsModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbImportModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbEditGroupieModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbConfirmDeleteModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbAssistantSettingsModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbCallSummaryModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbFlowModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbKbModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] .zbConnectorModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] select,
+:root[data-wallpaper]:not([data-wallpaper="classic"])[data-theme="light"] select option {
+  background: linear-gradient(var(--bg-surface), var(--bg-surface)), #f6f9f7;
+  background-color: #f6f9f7;
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbOrgHeader,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbOrgGovBar,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbOrgConnCard {
+  backdrop-filter: blur(18px) saturate(1.18);
+  -webkit-backdrop-filter: blur(18px) saturate(1.18);
+}
+
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbCard,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbSettingsModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbConnectorModal,
+:root[data-wallpaper]:not([data-wallpaper="classic"]) .zbEditGroupieModal {
+  backdrop-filter: blur(18px) saturate(1.18);
+  -webkit-backdrop-filter: blur(18px) saturate(1.18);
+}
+
+/* ── DARK FANTASY PALETTES ────────────────────────────────────────────────── */
+:root[data-wallpaper="astral-clocktower"] {
+  color-scheme: dark;
+  --bg-canvas: rgba(11, 18, 32, 0.42);
+  --bg-canvas-grad: rgba(11, 18, 32, 0.42);
+  --bg-sidebar: rgba(8, 14, 26, 0.72);
+  --zb-panel-glass: rgba(8, 14, 26, 0.34);
+  --zb-console-glass: rgba(6, 12, 22, 0.42);
+  --zb-diff-glass: rgba(10, 16, 28, 0.42);
+  --bg-surface: rgba(15, 25, 42, 0.74);
+  --bg-surface-2: rgba(24, 38, 60, 0.78);
+  --bg-surface-hover: rgba(224, 180, 103, 0.12);
+  --bg-user-bubble: rgba(28, 43, 68, 0.82);
+  --bg-input: rgba(10, 17, 30, 0.78);
+  --bg-console: rgba(7, 12, 22, 0.86);
+  --bg-console-header: rgba(12, 20, 35, 0.88);
+  --border: rgba(215, 190, 140, 0.14);
+  --border-strong: rgba(215, 190, 140, 0.24);
+  --border-accent: rgba(224, 180, 103, 0.52);
+  --ink: #f3eee3;
+  --ink-secondary: #cbc5b6;
+  --ink-muted: #93928d;
+  --ink-on-accent: #141008;
+  --accent: #e0b467;
+  --accent-hover: #f0c982;
+  --accent-solid: #b88a3c;
+  --accent-solid-hover: #cc9b48;
+  --accent-soft: rgba(224, 180, 103, 0.16);
+  --accent-glow: 0 0 0 1px rgba(224, 180, 103, 0.36);
+  --code-ink: #f0d399;
+  --console-cmd: #5ecad8;
+}
+
+:root[data-wallpaper="moonlit-cascade"] {
+  color-scheme: dark;
+  --bg-canvas: rgba(7, 20, 28, 0.42);
+  --bg-canvas-grad: rgba(7, 20, 28, 0.42);
+  --bg-sidebar: rgba(6, 17, 24, 0.74);
+  --zb-panel-glass: rgba(6, 17, 24, 0.36);
+  --zb-console-glass: rgba(5, 14, 20, 0.44);
+  --zb-diff-glass: rgba(7, 19, 27, 0.44);
+  --bg-surface: rgba(11, 30, 40, 0.74);
+  --bg-surface-2: rgba(16, 44, 56, 0.78);
+  --bg-surface-hover: rgba(54, 224, 212, 0.12);
+  --bg-user-bubble: rgba(18, 50, 62, 0.82);
+  --bg-input: rgba(7, 21, 29, 0.8);
+  --bg-console: rgba(5, 14, 20, 0.88);
+  --bg-console-header: rgba(9, 24, 33, 0.9);
+  --border: rgba(120, 220, 224, 0.14);
+  --border-strong: rgba(120, 220, 224, 0.24);
+  --border-accent: rgba(54, 224, 212, 0.5);
+  --ink: #e8f7f7;
+  --ink-secondary: #b1d1d4;
+  --ink-muted: #7ea3a8;
+  --ink-on-accent: #04191b;
+  --accent: #36e0d4;
+  --accent-hover: #64efe5;
+  --accent-solid: #18a69d;
+  --accent-solid-hover: #1fbcb2;
+  --accent-soft: rgba(54, 224, 212, 0.15);
+  --accent-glow: 0 0 0 1px rgba(54, 224, 212, 0.34);
+  --code-ink: #88f1e9;
+  --console-cmd: #36e0d4;
+}
+
+:root[data-wallpaper="winter-citadel"] {
+  color-scheme: dark;
+  --bg-canvas: rgba(12, 20, 34, 0.42);
+  --bg-canvas-grad: rgba(12, 20, 34, 0.42);
+  --bg-sidebar: rgba(9, 16, 28, 0.74);
+  --zb-panel-glass: rgba(9, 16, 28, 0.36);
+  --zb-console-glass: rgba(7, 13, 24, 0.44);
+  --zb-diff-glass: rgba(10, 18, 30, 0.44);
+  --bg-surface: rgba(16, 28, 46, 0.75);
+  --bg-surface-2: rgba(24, 42, 66, 0.78);
+  --bg-surface-hover: rgba(125, 211, 252, 0.13);
+  --bg-user-bubble: rgba(28, 46, 74, 0.82);
+  --bg-input: rgba(10, 19, 34, 0.8);
+  --bg-console: rgba(7, 13, 24, 0.88);
+  --bg-console-header: rgba(12, 22, 38, 0.9);
+  --border: rgba(168, 208, 245, 0.14);
+  --border-strong: rgba(168, 208, 245, 0.25);
+  --border-accent: rgba(125, 211, 252, 0.5);
+  --ink: #edf4fc;
+  --ink-secondary: #b7cae0;
+  --ink-muted: #849bb5;
+  --ink-on-accent: #081829;
+  --accent: #7dd3fc;
+  --accent-hover: #a6e2ff;
+  --accent-solid: #2f8fbd;
+  --accent-solid-hover: #3ba3d6;
+  --accent-soft: rgba(125, 211, 252, 0.16);
+  --accent-glow: 0 0 0 1px rgba(125, 211, 252, 0.35);
+  --code-ink: #b5e6ff;
+  --console-cmd: #7dd3fc;
+}
+
+/* ── LIGHT FANTASY PALETTES ───────────────────────────────────────────────── */
+:root[data-wallpaper="sunlit-skyfalls"] {
+  color-scheme: light;
+  --bg-canvas: rgba(244, 250, 251, 0.42);
+  --bg-canvas-grad: rgba(244, 250, 251, 0.42);
+  --bg-sidebar: rgba(236, 246, 248, 0.74);
+  --zb-panel-glass: rgba(236, 246, 248, 0.38);
+  --zb-console-glass: rgba(242, 248, 250, 0.48);
+  --zb-diff-glass: rgba(250, 253, 254, 0.52);
+  --bg-surface: rgba(250, 253, 254, 0.82);
+  --bg-surface-2: rgba(229, 242, 245, 0.8);
+  --bg-surface-hover: rgba(11, 122, 134, 0.08);
+  --bg-user-bubble: rgba(224, 240, 243, 0.86);
+  --bg-input: rgba(255, 255, 255, 0.86);
+  --bg-console: rgba(242, 248, 250, 0.9);
+  --bg-console-header: rgba(232, 243, 246, 0.92);
+  --border: rgba(16, 70, 82, 0.12);
+  --border-strong: rgba(16, 70, 82, 0.22);
+  --border-accent: rgba(11, 122, 134, 0.45);
+  --ink: #102a30;
+  --ink-secondary: #35565e;
+  --ink-muted: #587880;
+  --ink-on-accent: #ffffff;
+  --accent: #0b7a86;
+  --accent-hover: #08616b;
+  --accent-solid: #0b7a86;
+  --accent-solid-hover: #096670;
+  --accent-soft: rgba(11, 122, 134, 0.12);
+  --accent-glow: 0 0 0 1px rgba(11, 122, 134, 0.25);
+  --code-ink: #075b65;
+  --console-cmd: #0b7a86;
+}
+
+:root[data-wallpaper="alpine-dawn"] {
+  color-scheme: light;
+  --bg-canvas: rgba(248, 246, 249, 0.42);
+  --bg-canvas-grad: rgba(248, 246, 249, 0.42);
+  --bg-sidebar: rgba(243, 240, 244, 0.74);
+  --zb-panel-glass: rgba(243, 240, 244, 0.38);
+  --zb-console-glass: rgba(246, 245, 249, 0.48);
+  --zb-diff-glass: rgba(253, 251, 253, 0.52);
+  --bg-surface: rgba(253, 251, 253, 0.84);
+  --bg-surface-2: rgba(238, 234, 240, 0.82);
+  --bg-surface-hover: rgba(53, 101, 142, 0.08);
+  --bg-user-bubble: rgba(231, 235, 244, 0.86);
+  --bg-input: rgba(255, 255, 255, 0.88);
+  --bg-console: rgba(246, 245, 249, 0.9);
+  --bg-console-header: rgba(238, 237, 244, 0.92);
+  --border: rgba(42, 62, 86, 0.12);
+  --border-strong: rgba(42, 62, 86, 0.22);
+  --border-accent: rgba(53, 101, 142, 0.45);
+  --ink: #1d2a3a;
+  --ink-secondary: #43546b;
+  --ink-muted: #67778d;
+  --ink-on-accent: #ffffff;
+  --accent: #35658e;
+  --accent-hover: #284e6f;
+  --accent-solid: #35658e;
+  --accent-solid-hover: #2a5377;
+  --accent-soft: rgba(53, 101, 142, 0.12);
+  --accent-glow: 0 0 0 1px rgba(53, 101, 142, 0.24);
+  --code-ink: #274f72;
+  --console-cmd: #35658e;
+}
+
+:root[data-wallpaper="sakura-conservatory"] {
+  color-scheme: light;
+  --bg-canvas: rgba(251, 246, 244, 0.42);
+  --bg-canvas-grad: rgba(251, 246, 244, 0.42);
+  --bg-sidebar: rgba(245, 241, 237, 0.74);
+  --zb-panel-glass: rgba(245, 241, 237, 0.38);
+  --zb-console-glass: rgba(249, 245, 243, 0.48);
+  --zb-diff-glass: rgba(254, 251, 249, 0.52);
+  --bg-surface: rgba(254, 251, 249, 0.84);
+  --bg-surface-2: rgba(244, 236, 233, 0.82);
+  --bg-surface-hover: rgba(179, 75, 110, 0.08);
+  --bg-user-bubble: rgba(244, 230, 234, 0.86);
+  --bg-input: rgba(255, 253, 252, 0.88);
+  --bg-console: rgba(249, 245, 243, 0.9);
+  --bg-console-header: rgba(241, 235, 232, 0.92);
+  --border: rgba(88, 56, 62, 0.12);
+  --border-strong: rgba(88, 56, 62, 0.22);
+  --border-accent: rgba(179, 75, 110, 0.44);
+  --ink: #2e1f24;
+  --ink-secondary: #5e444c;
+  --ink-muted: #856b73;
+  --ink-on-accent: #ffffff;
+  --accent: #b34b6e;
+  --accent-hover: #943958;
+  --accent-solid: #b34b6e;
+  --accent-solid-hover: #993d5d;
+  --accent-soft: rgba(179, 75, 110, 0.11);
+  --accent-glow: 0 0 0 1px rgba(179, 75, 110, 0.24);
+  --code-ink: #8c3452;
+  --console-cmd: #b34b6e;
+}
+
+/* ── STATIC WALLPAPER BACKDROP ────────────────────────────────────────────── */
+.zbWallpaperBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+
+.zbWallpaperImg {
+  position: absolute;
+  inset: -16px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(var(--zb-wp-blur, 0px));
+  transform: scale(1.03);
+  transition: opacity 260ms ease, filter 180ms ease;
+}
+
+.zbWallpaperScrim {
+  position: absolute;
+  inset: 0;
+  transition: background 240ms ease;
+}
+
+:root[data-theme="dark"] .zbWallpaperScrim {
+  background: rgba(6, 12, 22, var(--zb-wp-dim, 0.28));
+}
+
+:root[data-theme="light"] .zbWallpaperScrim {
+  background: rgba(252, 250, 248, var(--zb-wp-dim, 0.28));
+}
+
+/* Snowfall (Dark Theme) */
+.zbWpSnowLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.zbWpSnowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(225, 242, 255, 0.55) 65%, transparent 100%);
+  animation: zbWpSnowFall var(--snow-dur, 14s) linear infinite;
+  animation-delay: var(--snow-delay, 0s);
+}
+
+@keyframes zbWpSnowFall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--snow-op, 0.75);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 28px), 52vh, 0);
+  }
+  92% {
+    opacity: var(--snow-op, 0.75);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 28px) * -0.5), 112vh, 0);
+    opacity: 0;
+  }
+}
+
+/* Drifting Petals (Light Theme) */
+.zbWpPetalLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.zbWpPetal {
+  position: absolute;
+  top: -18px;
+  border-radius: 80% 10% 80% 20%;
+  background: linear-gradient(135deg, rgba(255, 226, 236, 0.92), rgba(235, 166, 192, 0.72));
+  animation: zbWpPetalDrift var(--petal-dur, 15s) linear infinite;
+  animation-delay: var(--petal-delay, 0s);
+}
+
+@keyframes zbWpPetalDrift {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(var(--petal-drift, 70px), 54vh, 0) rotate(185deg);
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(calc(var(--petal-drift, 70px) * 1.5), 112vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zbWpSnowflake,
+  .zbWpPetal {
+    animation: none !important;
+  }
+}
+
+/* ── SETTINGS -> APPEARANCE TAB ───────────────────────────────────────────── */
+.zbWpGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.zbWpCard {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface-2);
+  overflow: hidden;
+  text-align: left;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.zbWpCard:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.zbWpCard--active {
+  border-color: var(--accent);
+  box-shadow: var(--accent-glow);
+}
+
+.zbWpThumb {
+  position: relative;
+  height: 98px;
+  width: 100%;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.zbWpThumb--classic {
+  background: linear-gradient(135deg, #1c1c1e 0%, #1c1c1e 50%, #f4f6f3 50%, #ffffff 100%);
+}
+
+.zbWpThumbBadges {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  right: 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+
+.zbWpBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 500;
+  background: rgba(10, 14, 22, 0.68);
+  color: #f4f7fb;
+  backdrop-filter: blur(8px);
+}
+
+.zbWpCardBody {
+  padding: 9px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.zbWpCardTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.zbWpSwatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.zbWpSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.zbWpCardDesc {
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--ink-muted);
+}
+
+.zbSliderRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zbSliderHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.zbRange {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
